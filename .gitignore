@@ -1,0 +1,56 @@
+# Toolchains & Portable Environments (Isolated runtime binaries)
+.tools/
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Production & Build Outputs
+.next/
+out/
+build/
+dist/
+bin/
+obj/
+
+# Logs & Temporary Files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+*.tmp
+*.temp
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Environment Variables
+.env
+.env*.local
+
+# IDEs & Editor Configuration
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS Generated Files
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
