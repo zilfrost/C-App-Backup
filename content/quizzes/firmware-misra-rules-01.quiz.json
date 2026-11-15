@@ -1,0 +1,56 @@
+[
+  {
+    "id": "firmware-misra-rules-01-q01",
+    "lesson_id": "firmware-misra-rules-01",
+    "module": "firmware-c-cpp",
+    "type": "single",
+    "question": "Why does MISRA C:2012 Rule 21.3 strictly ban the use of dynamic memory allocation (`malloc`, `calloc`, `free`) in automotive ECUs?",
+    "options": [
+      { "key": "A", "text": "Microcontroller Flash memory cannot store heap allocation tables." },
+      { "key": "B", "text": "Heap fragmentation leads to unpredictable allocation failures over time, and non-deterministic allocation algorithms prevent proving Worst-Case Execution Time (WCET)." },
+      { "key": "C", "text": "The C standard library does not implement `malloc` for ARM architectures." },
+      { "key": "D", "text": "Dynamic memory functions require hardware MMU support." }
+    ],
+    "answer": "B",
+    "explanation": "Dynamic memory allocation introduces two fatal risks in safety-critical embedded systems: 1) Heap fragmentation can cause malloc to fail unpredictably after days or months of continuous operation; 2) The execution time of heap traversal algorithms is variable and non-deterministic, making static verification of Worst-Case Execution Time (WCET) impossible.",
+    "difficulty": "recall",
+    "source": "MISRA C:2012 Rule 21.3 & Directive 4.12",
+    "tags": ["misra", "dynamic-memory", "wcet", "determinism"]
+  },
+  {
+    "id": "firmware-misra-rules-01-q02",
+    "lesson_id": "firmware-misra-rules-01",
+    "module": "firmware-c-cpp",
+    "type": "single",
+    "question": "What is the primary architectural reason why recursion is prohibited by MISRA C:2012 Rule 17.2?",
+    "options": [
+      { "key": "A", "text": "Recursive functions can only execute in ARM mode, not Thumb mode." },
+      { "key": "B", "text": "Recursion prevents static determination of the maximum stack depth, creating an unquantifiable risk of stack overflow during runtime." },
+      { "key": "C", "text": "Compilers cannot inline recursive functions." },
+      { "key": "D", "text": "Recursion disables hardware interrupt nesting." }
+    ],
+    "answer": "B",
+    "explanation": "Under ISO 26262 and automotive software engineering standards, maximum stack consumption must be statically bounded and proven. Because recursion depth often depends on runtime input data, static call-graph analyzers cannot calculate the upper stack watermark, creating an unacceptable risk of stack overflow into adjacent memory.",
+    "difficulty": "apply",
+    "source": "MISRA C:2012 Rule 17.2",
+    "tags": ["misra", "recursion", "stack-overflow"]
+  },
+  {
+    "id": "firmware-misra-rules-01-q03",
+    "lesson_id": "firmware-misra-rules-01",
+    "module": "firmware-c-cpp",
+    "type": "code-review",
+    "question": "Consider the following switch statement in an automotive diagnostic routine:\n\n```c\nswitch (uds_sid) {\n    case 0x10U: handle_session_control(); break;\n    case 0x22U: handle_read_did(); break;\n    case 0x27U: handle_security_access(); break;\n}\n```\n\nWhat MISRA C:2012 rule is violated here, and what is the required remedy?",
+    "options": [
+      { "key": "A", "text": "Rule 16.1: Switch statements cannot exceed 3 cases." },
+      { "key": "B", "text": "Rule 16.4: Every switch statement shall have a default label that handles unexpected or unhandled values." },
+      { "key": "C", "text": "Rule 16.3: Break statements must be replaced with return statements." },
+      { "key": "D", "text": "Rule 16.7: The switch expression must be cast to signed int." }
+    ],
+    "answer": "B",
+    "explanation": "MISRA C:2012 Rule 16.4 requires that every switch statement have a final default label. In automotive firmware, hardware faults, bit-flips, or corrupted bus inputs could cause uds_sid to hold an unhandled value. A default label (even if generating a Negative Response Code or error log) ensures safe and deterministic behavior.",
+    "difficulty": "analyse",
+    "source": "MISRA C:2012 Rule 16.4 (Every switch statement shall have a default label)",
+    "tags": ["misra", "switch-default", "defensive-programming", "code-review"]
+  }
+]

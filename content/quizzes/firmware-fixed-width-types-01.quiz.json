@@ -1,0 +1,50 @@
+[
+  {
+    "id": "firmware-fixed-width-types-01-q01",
+    "lesson_id": "firmware-fixed-width-types-01",
+    "module": "firmware-c-cpp",
+    "type": "single",
+    "question": "Given the following C statement on a 32-bit Cortex-M target:\n\n```c\nuint8_t a = 200U;\nuint8_t b = 100U;\nint32_t result = a + b;\n```\n\nWhat is the value of `result`, and why?",
+    "options": [
+      { "key": "A", "text": "44, because uint8_t overflows and wraps modulo 256." },
+      { "key": "B", "text": "300, because C integer promotion rules promote both uint8_t operands to signed int (32-bit) before addition." },
+      { "key": "C", "text": "Undefined behavior, because unsigned integer overflow occurred." },
+      { "key": "D", "text": "0, because the compiler flags an unaligned access fault." }
+    ],
+    "answer": "B",
+    "explanation": "Under ISO C integer promotion rules (C11 Section 6.3.1.1), any integer type smaller than int is promoted to int (or unsigned int) in arithmetic expressions. Both 200 and 100 are promoted to 32-bit signed int, evaluated as 200 + 100 = 300, and stored in result without truncation.",
+    "difficulty": "recall",
+    "source": "C11 ISO/IEC 9899:2011 Section 6.3.1.1; MISRA C:2012 Rule 10.4",
+    "tags": ["integer-promotion", "stdint", "arithmetic"]
+  },
+  {
+    "id": "firmware-fixed-width-types-01-q02",
+    "lesson_id": "firmware-fixed-width-types-01",
+    "module": "firmware-c-cpp",
+    "type": "fill-hex",
+    "question": "A 16-bit sensor reading `0x1234` is packed into CAN payload bytes `payload[4]` and `payload[5]` in Big-Endian (Motorola) byte order. What is the hex value of `payload[4]`?",
+    "answer": "0x12",
+    "explanation": "In Big-Endian (Motorola) formatting, the most significant byte (MSB) is transmitted first at the lower byte index. The MSB of 0x1234 is 0x12, which is placed in payload[4]. The LSB (0x34) is placed in payload[5]. In Little-Endian (Intel), payload[4] would hold 0x34.",
+    "difficulty": "apply",
+    "source": "ISO 11898-1:2015; CAN DBC Specification",
+    "tags": ["can", "endianness", "motorola", "byte-order"]
+  },
+  {
+    "id": "firmware-fixed-width-types-01-q03",
+    "lesson_id": "firmware-fixed-width-types-01",
+    "module": "firmware-c-cpp",
+    "type": "code-review",
+    "question": "An engineer attempts to parse an 8-byte CAN message using struct overlay:\n\n```c\ntypedef struct {\n    uint8_t  msg_id;\n    uint32_t timestamp;\n    uint16_t sensor_val;\n} __attribute__((packed)) can_msg_t;\n\nvoid process_can(const uint8_t *raw_buf) {\n    const can_msg_t *msg = (const can_msg_t *)raw_buf;\n    if (msg->timestamp > 1000U) { /* ... */ }\n}\n```\n\nWhy is this approach dangerous and a violation of MISRA C:2012 in automotive firmware?",
+    "options": [
+      { "key": "A", "text": "Cortex-M microcontrollers cannot access packed structs." },
+      { "key": "B", "text": "Type-punning via pointer casting violates strict aliasing (Rule 1.3), generates unaligned access instructions on ARM, and does not handle bus endianness." },
+      { "key": "C", "text": "The `const` qualifier prevents accessing struct fields." },
+      { "key": "D", "text": "Packed structs cannot be used inside functions." }
+    ],
+    "answer": "B",
+    "explanation": "Casting raw byte buffers to struct pointers violates strict aliasing rules in C, allowing the compiler to make invalid optimization assumptions. Additionally, packed structs force the CPU to generate multi-cycle unaligned memory access sequences, and struct overlays assume the host CPU's endianness matches the wire protocol. In automotive firmware, serialization/deserialization functions must be written explicitly.",
+    "difficulty": "analyse",
+    "source": "MISRA C:2012 Rule 1.3, Rule 11.3 (Pointer type conversions); CERT C EXP39-C",
+    "tags": ["struct-packing", "strict-aliasing", "endianness", "misra"]
+  }
+]

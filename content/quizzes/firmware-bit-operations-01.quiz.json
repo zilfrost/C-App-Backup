@@ -1,0 +1,50 @@
+[
+  {
+    "id": "firmware-bit-operations-01-q01",
+    "lesson_id": "firmware-bit-operations-01",
+    "module": "firmware-c-cpp",
+    "type": "single",
+    "question": "Why is writing to GPIOA->BSRR preferred over `GPIOA->ODR |= (1U << 5)` in an automotive interrupt-driven application?",
+    "options": [
+      { "key": "A", "text": "BSRR writes take fewer clock cycles than an LDR instruction." },
+      { "key": "B", "text": "BSRR modifies pin state in a single atomic write without a read-modify-write cycle, preventing race conditions if an ISR preempts the task." },
+      { "key": "C", "text": "ODR cannot be written when optimization level `-O2` is enabled." },
+      { "key": "D", "text": "BSRR automatically enables the peripheral clock in RCC." }
+    ],
+    "answer": "B",
+    "explanation": "GPIOA->ODR |= (1U << 5) compiles into three separate assembly instructions: LDR, ORR, STR. If an interrupt fires between the LDR and STR instructions and alters another bit in ODR, that change will be overwritten and lost when the interrupted code completes its STR. BSRR writes are atomic single-cycle stores that set or reset pins without reading the register first.",
+    "difficulty": "apply",
+    "source": "STM32F407 Reference Manual (RM0090) Section 8.4.5 (GPIO port bit set/reset register)",
+    "tags": ["gpio", "bsrr", "atomic", "race-condition"]
+  },
+  {
+    "id": "firmware-bit-operations-01-q02",
+    "lesson_id": "firmware-bit-operations-01",
+    "module": "firmware-c-cpp",
+    "type": "fill-hex",
+    "question": "What 32-bit hex value must be written to `GPIOA->BSRR` (`0x40020018`) to atomically reset (clear) Pin 5 without altering any other pin?",
+    "answer": "0x00200000",
+    "explanation": "In the STM32 GPIO BSRR register, bits [15:0] are Bit Set (BSx) and bits [31:16] are Bit Reset (BRx). Resetting Pin 5 requires setting bit BR5, which corresponds to bit (5 + 16) = bit 21. 1 << 21 in hexadecimal is 0x00200000. Writing 0x00200000 clears Pin 5 atomically while writing 0 to all other bits leaves other pins unchanged.",
+    "difficulty": "recall",
+    "source": "STM32F407 Reference Manual (RM0090) Section 8.4.5",
+    "tags": ["bsrr", "bit-manipulation", "hex-calculation"]
+  },
+  {
+    "id": "firmware-bit-operations-01-q03",
+    "lesson_id": "firmware-bit-operations-01",
+    "module": "firmware-c-cpp",
+    "type": "code-review",
+    "question": "A developer writes the following macro for setting bit 31 in a 32-bit configuration register:\n\n```c\n#define ENABLE_FEATURE_MASK   (1 << 31)\n```\n\nWhy does a MISRA C:2012 static analyzer flag this definition as a violation?",
+    "options": [
+      { "key": "A", "text": "Macro names must not contain underscores." },
+      { "key": "B", "text": "Literal `1` is a signed 32-bit integer; shifting into the sign bit (bit 31) produces signed integer overflow and undefined behavior under C99/C11 (Rule 10.1)." },
+      { "key": "C", "text": "Cortex-M microcontrollers only support 16-bit shift operations." },
+      { "key": "D", "text": "The macro must use the `#undef` directive before definition." }
+    ],
+    "answer": "B",
+    "explanation": "In standard C, the integer literal 1 has signed int type. Shifting a signed 1 left by 31 bits attempts to set the sign bit, which is undefined behavior in ISO C99/C11 and violates MISRA C:2012 Rule 10.1 (inappropriate essential type category for bitwise operations). The compliant definition is (1U << 31U) or (1UL << 31U).",
+    "difficulty": "analyse",
+    "source": "MISRA C:2012 Rule 10.1; ISO/IEC 9899:2011 Section 6.5.7 (Bitwise shift operators)",
+    "tags": ["misra", "bitwise-shift", "undefined-behavior", "code-review"]
+  }
+]

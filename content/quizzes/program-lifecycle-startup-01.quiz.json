@@ -1,0 +1,50 @@
+[
+  {
+    "id": "program-lifecycle-startup-01-q01",
+    "lesson_id": "program-lifecycle-startup-01",
+    "module": "program-lifecycle",
+    "type": "single",
+    "question": "What happens if an engineer reconfigures the STM32F407 clock tree from 16 MHz (HSI) to 168 MHz (PLL) without first updating the Flash Access Control Register (`FLASH->ACR`)?",
+    "options": [
+      { "key": "A", "text": "The clock controller automatically delays the PLL lock signal until wait states are configured." },
+      { "key": "B", "text": "The CPU immediately encounters Flash read timing violations, instruction prefetch corruption, and locks up in a HardFault." },
+      { "key": "C", "text": "The Flash controller enters low-power sleep mode and ignores bus transactions." },
+      { "key": "D", "text": "The core reduces its operating voltage to protect the Flash memory array." }
+    ],
+    "answer": "B",
+    "explanation": "At 3.3V, STM32F407 Flash memory can only be read with 0 wait states up to 30 MHz. Running at 168 MHz requires 5 wait states (LATENCY = 5). If the clock frequency is increased without first raising wait states, subsequent instruction fetches from Flash return corrupted data, immediately triggering a BusFault or HardFault.",
+    "difficulty": "apply",
+    "source": "STM32F407 Reference Manual (RM0090) Section 3.4.1 (Relation between CPU frequency and Flash wait states)",
+    "tags": ["stm32f407", "flash-latency", "clock-tree", "hardfault"]
+  },
+  {
+    "id": "program-lifecycle-startup-01-q02",
+    "lesson_id": "program-lifecycle-startup-01",
+    "module": "program-lifecycle",
+    "type": "fill-hex",
+    "question": "To enable Full Access (bits `0b11`) for both coprocessors CP10 and CP11 in the Cortex-M4 Coprocessor Access Control Register (`SCB->CPACR` at `0xE000ED88`), what 32-bit bitmask must be OR-ed into the register?",
+    "answer": "0x00F00000",
+    "explanation": "CP10 occupies bits [21:20] and CP11 occupies bits [23:22] in SCB->CPACR. Setting bits [23:20] to 0b1111 corresponds to (3U << 20) | (3U << 22) = 0x00300000 | 0x00C00000 = 0x00F00000. Without this mask, any floating-point operation triggers a NOCP UsageFault.",
+    "difficulty": "recall",
+    "source": "ARM Cortex-M4 Devices Generic User Guide (ARM DUI 0553B) Section 4.6.6",
+    "tags": ["fpu", "cpacr", "cortex-m4", "bitmask"]
+  },
+  {
+    "id": "program-lifecycle-startup-01-q03",
+    "lesson_id": "program-lifecycle-startup-01",
+    "module": "program-lifecycle",
+    "type": "code-review",
+    "question": "A developer writes the following C startup loop for zeroing `.bss`:\n\n```c\nextern uint32_t _sbss, _ebss;\nvoid zero_bss(void) {\n    uint32_t *p = (uint32_t *)_sbss;\n    while (p < (uint32_t *)_ebss) {\n        *p++ = 0U;\n    }\n}\n```\n\nWhat critical syntax bug causes this loop to fail or crash during boot?",
+    "options": [
+      { "key": "A", "text": "The while loop should use a do-while structure to prevent unaligned accesses." },
+      { "key": "B", "text": "Linker symbols represent memory addresses, not variable contents; passing `_sbss` reads the first word of BSS instead of using `&_sbss`." },
+      { "key": "C", "text": "Cortex-M4 does not allow pointers to be cast to `uint32_t *`." },
+      { "key": "D", "text": "The `.bss` section must be filled with `0xFFFFFFFF` on reset." }
+    ],
+    "answer": "B",
+    "explanation": "In standard GNU linker scripts, linker symbols (like _sbss, _ebss, _sdata) do not allocate any storage; their addresses are their values. Writing (uint32_t *)_sbss reads the current memory at _sbss and interprets that value as an address (often 0x00000000). The correct syntax is uint32_t *p = &_sbss; which takes the address of the symbol.",
+    "difficulty": "analyse",
+    "source": "GNU ld documentation (Section 3.5.3: Source Code Symbol Referencing); program-lifecycle.md Section 3",
+    "tags": ["linker-symbols", "startup", "bss-zero", "code-review"]
+  }
+]

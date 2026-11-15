@@ -1,0 +1,50 @@
+[
+  {
+    "id": "program-lifecycle-linker-01-q01",
+    "lesson_id": "program-lifecycle-linker-01",
+    "module": "program-lifecycle",
+    "type": "single",
+    "question": "In a GNU Linker Script for an embedded target, what is the exact difference between VMA and LMA?",
+    "options": [
+      { "key": "A", "text": "VMA is used for debugging symbols; LMA is used for release compilation." },
+      { "key": "B", "text": "VMA is the runtime execution address in memory; LMA is the storage address in flash where initial section data is loaded." },
+      { "key": "C", "text": "VMA is the physical Flash address; LMA is the virtual address translated by the MMU." },
+      { "key": "D", "text": "VMA is reserved for interrupt vectors; LMA is reserved for application tasks." }
+    ],
+    "answer": "B",
+    "explanation": "According to the GNU ld manual, VMA (Virtual Memory Address) is the address the section will have when the output file is run. LMA (Load Memory Address) is the address at which the section will be loaded into the target device's non-volatile storage (Flash). For initialized RAM variables (.data), VMA is in RAM while LMA is in Flash.",
+    "difficulty": "recall",
+    "source": "GNU ld Manual Section 3.1 (Basic Linker Script Concepts)",
+    "tags": ["linker-script", "vma-lma", "memory-map"]
+  },
+  {
+    "id": "program-lifecycle-linker-01-q02",
+    "lesson_id": "program-lifecycle-linker-01",
+    "module": "program-lifecycle",
+    "type": "fill-hex",
+    "question": "An STM32F407 has 128 KB of contiguous SRAM starting at `0x20000000`. In a full descending stack architecture with no reserved heap, what is the initial top-of-stack address (`_estack`) in hex?",
+    "answer": "0x20020000",
+    "explanation": "128 KB equals 128 * 1024 bytes = 131,072 bytes = 0x00020000 bytes. Adding 0x00020000 to the base address 0x20000000 gives 0x20020000. Because Cortex-M uses a full descending stack (pre-decrement before store), the first pushed value will be stored at 0x2001FFFC, safely within the bounds of SRAM.",
+    "difficulty": "apply",
+    "source": "STM32F407 Reference Manual (RM0090) Chapter 2: Memory Organization",
+    "tags": ["stack-pointer", "sram", "stm32f407", "hex-calculation"]
+  },
+  {
+    "id": "program-lifecycle-linker-01-q03",
+    "lesson_id": "program-lifecycle-linker-01",
+    "module": "program-lifecycle",
+    "type": "code-review",
+    "question": "A linker script contains the following snippet for the `.data` section:\n\n```ld\n.data :\n{\n    _sdata = .;\n    *(.data*)\n    _edata = .;\n} > RAM\n```\n\nWhat critical flaw occurs when building and flashing this firmware?",
+    "options": [
+      { "key": "A", "text": "The syntax `*(.data*)` is invalid in modern GNU ld." },
+      { "key": "B", "text": "Without `AT> FLASH`, LMA is assigned to RAM, meaning initial values are never written to Flash and variables contain garbage on boot." },
+      { "key": "C", "text": "The symbols `_sdata` and `_edata` must be exported using the `EXTERN` keyword." },
+      { "key": "D", "text": "The `.data` section cannot be placed in RAM." }
+    ],
+    "answer": "B",
+    "explanation": "Without the `AT> FLASH` attribute, GNU ld sets LMA equal to VMA (both in RAM). Flash programming tools only write sections whose LMA lies in the Flash region. As a result, the initial values for .data variables never get written to Flash, and the startup copy loop copies non-existent or zero data into RAM.",
+    "difficulty": "analyse",
+    "source": "GNU ld Manual Section 3.6.8.2 (Output Section LMA); program-lifecycle.md Section 4",
+    "tags": ["linker-script", "data-section", "flashing", "code-review"]
+  }
+]

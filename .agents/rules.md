@@ -63,9 +63,9 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 - [x] **Task 1.3:** Create initial state files (`state.json` and `docs/memory-log.md`). *(Skill: `code-documenter`)*
 
 ### Phase 2: Curriculum Seeding & Content Schema (Day 2)
-- [ ] **Task 2.1:** Implement content JSON validation schemas (`lesson.schema.json`, `quiz.schema.json`). *(Skill: `test-master`)*
-- [ ] **Task 2.2:** Author Module 00 (Program Lifecycle) and Module 01 (Embedded C/C++ & MISRA) markdown content. *(Skill: `automotive-embedded`)*
-- [ ] **Task 2.3:** Write the content CI validation script (`scripts/validate-content.py`). *(Skill: `python-pro`, `test-master`)*
+- [x] **Task 2.1:** Implement content JSON validation schemas (`lesson.schema.json`, `quiz.schema.json`). *(Skill: `test-master`)*
+- [x] **Task 2.2:** Author Module 00 (Program Lifecycle) and Module 01 (Embedded C/C++ & MISRA) markdown content. *(Skill: `automotive-embedded`)*
+- [x] **Task 2.3:** Write the content CI validation script (`scripts/validate-content.py`). *(Skill: `python-pro`, `test-master`)*
 
 ### Phase 3: Core Simulation Engines (Day 3-4)
 - [ ] **Task 3.1:** Build the OSEK Task Scheduler & Priority Ceiling Protocol pure state machine. *(Skill: `automotive-embedded`, `cpp-pro`)*
@@ -93,8 +93,10 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 ## 5. Memory Backup & Context Restoration Protocol
 
 To prevent token overflow and ensure continuity across days:
-1. **End-of-Session Command:** At the conclusion of any active working day, prompt the AI: *"Summarize today's progress, unresolved issues, and next tasks, and update `docs/memory-log.md` and `state.json`."*
-2. **Start-of-Session Restoration:** At the beginning of a new session, provide only the file `docs/memory-log.md` to the AI workspace context. The AI will instantly restore 100% of the working context without rescanning previous chat history.
+1. **Update After Every Task (Mandatory):** After completing any individual task (e.g. Task 2.1, Task 3.2), the AI **must immediately** update both `docs/memory-log.md` and `state.json` before moving on. No task is considered complete until the memory is written. This applies automatically — the user should never need to ask.
+2. **Update After Every Phase (Mandatory):** At the conclusion of a full phase, perform a comprehensive memory update summarizing all completed tasks, artifacts created, decisions made, and the next phase's immediate actions.
+3. **End-of-Session Command:** At the conclusion of any active working day, prompt the AI: *"Summarize today's progress, unresolved issues, and next tasks, and update `docs/memory-log.md` and `state.json`."*
+4. **Start-of-Session Restoration:** At the beginning of a new session, the AI reads `docs/memory-log.md` and `state.json` first to restore 100% of working context without rescanning previous chat history.
 
 ---
 

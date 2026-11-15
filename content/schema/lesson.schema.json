@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://automotive-embedded-app/schemas/lesson.schema.json",
+  "title": "Lesson",
+  "description": "Schema for a single automotive embedded learning lesson (Markdown + YAML frontmatter).",
+  "type": "object",
+  "required": ["id", "module", "title", "level", "tags", "est_minutes", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Globally unique kebab-case lesson identifier.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9]{2}$",
+      "examples": ["program-lifecycle-reset-01", "firmware-volatile-01", "osek-tasks-01", "can-frame-structure-01"]
+    },
+    "module": {
+      "type": "string",
+      "description": "Parent curriculum module this lesson belongs to.",
+      "enum": [
+        "program-lifecycle",
+        "firmware-c-cpp",
+        "mcu-fundamentals",
+        "rtos-osek-trampoline",
+        "automotive-networks",
+        "diagnostics-uds",
+        "autosar-classic",
+        "safety-and-quality"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable lesson title shown in the UI.",
+      "minLength": 5,
+      "maxLength": 100,
+      "examples": ["The Reset Vector and Startup Sequence", "volatile and Memory-Mapped Registers", "Priority Ceiling Protocol in OSEK"]
+    },
+    "level": {
+      "type": "string",
+      "description": "Difficulty level of the lesson.",
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "prereqs": {
+      "type": "array",
+      "description": "List of lesson IDs that must be completed before this one.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9]{2}$"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "tags": {
+      "type": "array",
+      "description": "Searchable tags for filtering and spaced-repetition targeting.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "examples": [
+        ["cortex-m", "startup", "linker"],
+        ["volatile", "misra", "registers"],
+        ["osek", "trampoline", "tasks"],
+        ["can", "arbitration", "bit-stuffing"]
+      ]
+    },
+    "est_minutes": {
+      "type": "integer",
+      "description": "Estimated time to complete the lesson in minutes.",
+      "minimum": 5,
+      "maximum": 90
+    },
+    "sources": {
+      "type": "array",
+      "description": "Authoritative standards, specs, or docs this lesson is derived from.",
+      "items": {
+        "type": "string",
+        "minLength": 3
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "examples": [
+        ["ARM Cortex-M4 Devices Generic User Guide (ARM DUI 0553B)", "CMSIS 5.9.0"],
+        ["OSEK OS Specification 2.2.3", "Trampoline RTOS source examples"],
+        ["ISO 14229-1:2020 (UDS)", "ISO 15765-2:2016 (ISO-TP)"],
+        ["MISRA C:2012 Guidelines", "ISO 26262-6:2018"]
+      ]
+    },
+    "quiz_ids": {
+      "type": "array",
+      "description": "Optional explicit list of quiz item IDs linked to this lesson.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-q[0-9]{2}$"
+      },
+      "uniqueItems": true
+    },
+    "simulator": {
+      "type": "string",
+      "description": "Optional simulator component to embed alongside this lesson.",
+      "enum": [
+        "osek-scheduler",
+        "can-frame-builder",
+        "j1939-decoder",
+        "uds-playground",
+        "cortex-m-register",
+        "isotp-transport",
+        "linker-map-viewer",
+        "none"
+      ],
+      "default": "none"
+    },
+    "exercise": {
+      "type": "object",
+      "description": "Optional inline coding exercise definition.",
+      "required": ["spec", "starter_code", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "type": "string",
+          "description": "Exercise problem statement in Markdown.",
+          "minLength": 10
+        },
+        "starter_code": {
+          "type": "string",
+          "description": "Initial code scaffold provided to the learner."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["c", "cpp", "python", "oil", "linker-script", "bash"],
+          "description": "Programming language of the exercise."
+        },
+        "hints": {
+          "type": "array",
+          "description": "Progressive hint ladder (concept → approach → partial code).",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "solution": {
+          "type": "string",
+          "description": "Reference solution (hidden from learner until revealed)."
+        }
+      }
+    }
+  }
+}

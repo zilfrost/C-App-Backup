@@ -1,0 +1,57 @@
+[
+  {
+    "id": "firmware-volatile-01-q01",
+    "lesson_id": "firmware-volatile-01",
+    "module": "firmware-c-cpp",
+    "type": "single",
+    "question": "Which declaration correctly defines a pointer to the STM32F407 GPIOA ODR register at address `0x40020014` for use in an optimized (`-O2`) build?\n\n```c\n// Which of the following??\n```",
+    "options": [
+      { "key": "A", "text": "`uint32_t *GPIOA_ODR = (uint32_t *)0x40020014U;`" },
+      { "key": "B", "text": "`volatile uint32_t *GPIOA_ODR = (volatile uint32_t *)0x40020014U;`" },
+      { "key": "C", "text": "`uint32_t * volatile GPIOA_ODR = (uint32_t *)0x40020014U;`" },
+      { "key": "D", "text": "`const uint32_t *GPIOA_ODR = (const uint32_t *)0x40020014U;`" }
+    ],
+    "answer": "B",
+    "explanation": "Option B qualifies the **pointed-to data** as `volatile`, which is what the C standard requires (C11 §6.7.3): every dereference issues a real load/store instruction regardless of optimization. Option A produces non-volatile accesses the compiler may cache. Option C qualifies only the **pointer variable** itself as volatile (the pointer cannot be cached, but the data it points to still can — wrong). Option D marks the data `const`, which forbids writes — useless for a read-write peripheral register.",
+    "difficulty": "apply",
+    "source": "C11 ISO/IEC 9899:2011 §6.7.3; MISRA C:2012 Directive 4.3",
+    "tags": ["volatile", "registers", "misra", "c-language"]
+  },
+  {
+    "id": "firmware-volatile-01-q02",
+    "lesson_id": "firmware-volatile-01",
+    "module": "firmware-c-cpp",
+    "type": "fill-hex",
+    "question": "The STM32F407 GPIOA ODR current value is `0x00000000`. After executing `*GPIOA_ODR ^= (1U << 5);`, what is the new value of ODR in hex?",
+    "answer": "0x00000020",
+    "explanation": "Bit 5 has positional value 2^5 = 32 = `0x20`. XOR-ing `0x00000000` with `0x00000020` sets bit 5, yielding `0x00000020`. A second call to the same statement would XOR again: `0x00000020 ^ 0x00000020 = 0x00000000`, toggling the LED off. This confirms why XOR is the correct operator for a toggle — not OR (which cannot clear) and not AND (which cannot set).",
+    "difficulty": "recall",
+    "source": "ARM Cortex-M4 Devices Generic User Guide (ARM DUI 0553B)",
+    "tags": ["registers", "bitwise", "hex"],
+    "hex_context": {
+      "raw_bytes": "00 00 00 00",
+      "frame_type": "can-standard",
+      "field_map": {
+        "bit5": "PA5 output state"
+      }
+    }
+  },
+  {
+    "id": "firmware-volatile-01-q03",
+    "lesson_id": "firmware-volatile-01",
+    "module": "firmware-c-cpp",
+    "type": "code-review",
+    "question": "Find all defects in the following ISR and application code that shares a flag:\n\n```c\n#include <stdint.h>\n\nint flag = 0;\n\nvoid EXTI0_IRQHandler(void) {\n    flag = 1;\n}\n\nvoid app_loop(void) {\n    while (flag == 0) {\n        /* wait */\n    }\n    // process event\n}\n```\n\nWhich of the following statements identifies ALL defects correctly?",
+    "options": [
+      { "key": "A", "text": "No defects — the code is correct as written." },
+      { "key": "B", "text": "`flag` must be declared `volatile int` and `int` should be `uint8_t` or `bool`." },
+      { "key": "C", "text": "`flag` must be declared `volatile int`. No other defects." },
+      { "key": "D", "text": "`flag` must be `volatile`, must use a fixed-width type (`uint8_t`), and the ISR should clear the flag atomically before the application reads it to prevent a race." }
+    ],
+    "answer": "D",
+    "explanation": "Three distinct defects exist:\n\n1. **Missing `volatile`:** Without `volatile`, the compiler may hoist `flag == 0` out of the while loop in `app_loop` (loop invariant motion), producing an infinite loop even after the ISR sets `flag = 1`. Declare `volatile int flag = 0;` or `volatile uint8_t flag = 0U;`.\n\n2. **Wrong type:** MISRA C:2012 Rule 4.6 requires fixed-width types for portability. `int` is implementation-defined width; use `uint8_t` or `_Bool`/`bool`.\n\n3. **Race condition:** The ISR sets `flag = 1`. `app_loop` reads `flag`, then presumably clears it. Between the ISR set and the app clear, a second interrupt could fire and its event would be lost. The robust pattern is: the ISR sets the flag, and the application clears it **inside a critical section** (`__disable_irq()` / `__enable_irq()`) before processing — or use a ring buffer for multiple events.",
+    "difficulty": "analyse",
+    "source": "MISRA C:2012 Rules 4.6, 8.6, Directive 4.3; C11 §5.1.2.3 (observable behaviour)",
+    "tags": ["volatile", "misra", "isr", "race-condition", "c-language"]
+  }
+]

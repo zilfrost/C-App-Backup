@@ -1,0 +1,50 @@
+[
+  {
+    "id": "program-lifecycle-reset-01-q01",
+    "lesson_id": "program-lifecycle-reset-01",
+    "module": "program-lifecycle",
+    "type": "single",
+    "question": "On an ARM Cortex-M4 microcontroller, what is the exact hardware behavior during the first two memory cycles following reset de-assertion?",
+    "options": [
+      { "key": "A", "text": "Cycle 1 fetches PC from offset 0x00; Cycle 2 fetches SP from offset 0x04." },
+      { "key": "B", "text": "Cycle 1 loads MSP from offset 0x00; Cycle 2 loads PC from offset 0x04 (with Thumb bit 0 verified)." },
+      { "key": "C", "text": "Cycle 1 jumps to address 0x08000000; Cycle 2 configures the NVIC priority registers." },
+      { "key": "D", "text": "Cycle 1 zeroes the .bss segment; Cycle 2 loads the initial stack pointer into PSP." }
+    ],
+    "answer": "B",
+    "explanation": "According to ARMv7-M Architecture Reference Manual Section B1.5, the core hardware autonomously reads vector[0] (address 0x00000000 or VTOR base) into the Main Stack Pointer (MSP), and vector[1] (offset 0x04) into the Program Counter (PC). Bit 0 of vector[1] must be 1 to indicate Thumb state; otherwise an INVSTATE UsageFault occurs.",
+    "difficulty": "recall",
+    "source": "ARM Cortex-M4 Generic User Guide (ARM DUI 0553B) Section 2.1",
+    "tags": ["cortex-m", "reset-sequence", "hardware-stacking"]
+  },
+  {
+    "id": "program-lifecycle-reset-01-q02",
+    "lesson_id": "program-lifecycle-reset-01",
+    "module": "program-lifecycle",
+    "type": "fill-hex",
+    "question": "An automotive ECU vector table is placed at flash address `0x08010000`. If the Reset_Handler function is compiled at address `0x08010240`, what exact 32-bit hex word must be programmed at offset `0x08010004` (vector[1])?",
+    "answer": "0x08010241",
+    "explanation": "Because Cortex-M cores operate solely in Thumb state, all function pointers and interrupt vectors stored in the vector table must have the least significant bit (LSB / bit 0) set to 1. An address of 0x08010240 with bit 0 set becomes 0x08010241. If 0x08010240 is stored with bit 0 = 0, hardware raises a UsageFault (INVSTATE) on execution.",
+    "difficulty": "apply",
+    "source": "ARMv7-M Architecture Reference Manual Section B1.5.3",
+    "tags": ["thumb-mode", "vector-table", "hex-calculation"]
+  },
+  {
+    "id": "program-lifecycle-reset-01-q03",
+    "lesson_id": "program-lifecycle-reset-01",
+    "module": "program-lifecycle",
+    "type": "code-review",
+    "question": "A developer writes the following bootloader jump function to enter the main application at `0x08008000`:\n\n```c\nvoid enter_application(void) {\n    typedef void (*p_func)(void);\n    p_func app_reset = (p_func)(*(volatile uint32_t *)0x08008004UL);\n    app_reset();\n}\n```\n\nWhy will this jump cause intermittent crashes or hard faults under real automotive conditions?",
+    "options": [
+      { "key": "A", "text": "Function pointers cannot be cast to void (*)(void) in C99." },
+      { "key": "B", "text": "It fails to reset VTOR (`SCB->VTOR = 0x08008000`), fails to re-load MSP (`__set_MSP`), and leaves bootloader interrupts enabled." },
+      { "key": "C", "text": "The flash address 0x08008000 is reserved exclusively for the system bootloader ROM." },
+      { "key": "D", "text": "The code does not clear the data cache before branching." }
+    ],
+    "answer": "B",
+    "explanation": "Three critical omissions cause fatal failures: 1) Without updating SCB->VTOR to 0x08008000, any subsequent interrupt will look up handlers in the bootloader's vector table; 2) Without re-loading MSP from offset 0x08008000, the application inherits the bootloader's dirty/exhausted stack frame; 3) If bootloader interrupts or SysTick remain active, an interrupt during early application startup vectors into uninitialized state.",
+    "difficulty": "analyse",
+    "source": "program-lifecycle.md Section 5.6 (Bootloader Hand-off)",
+    "tags": ["bootloader", "vtor", "cortex-m", "code-review"]
+  }
+]
