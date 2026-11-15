@@ -68,10 +68,10 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 - [x] **Task 2.3:** Write the content CI validation script (`scripts/validate-content.py`). *(Skill: `python-pro`, `test-master`)*
 
 ### Phase 3: Core Simulation Engines (Day 3-4)
-- [ ] **Task 3.1:** Build the OSEK Task Scheduler & Priority Ceiling Protocol pure state machine. *(Skill: `automotive-embedded`, `cpp-pro`)*
-- [ ] **Task 3.2:** Build the CAN 2.0B / CAN FD frame encoder/decoder and J1939 PGN/SPN extraction engine. *(Skill: `automotive-embedded`, `cpp-pro`)*
-- [ ] **Task 3.3:** Build the ISO-TP multi-frame transport layer and UDS (ISO 14229) diagnostic session virtual ECU. *(Skill: `automotive-embedded`, `python-pro`)*
-- [ ] **Task 3.4:** Execute unit test suites for all simulation engines. *(Skill: `test-master`)*
+- [x] **Task 3.1:** Build the OSEK Task Scheduler & Priority Ceiling Protocol pure state machine. *(Skill: `automotive-embedded`, `cpp-pro`)*
+- [x] **Task 3.2:** Build the CAN 2.0B / CAN FD frame encoder/decoder and J1939 PGN/SPN extraction engine. *(Skill: `automotive-embedded`, `cpp-pro`)*
+- [x] **Task 3.3:** Build the ISO-TP multi-frame transport layer and UDS (ISO 14229) diagnostic session virtual ECU. *(Skill: `automotive-embedded`, `python-pro`)*
+- [x] **Task 3.4:** Execute unit test suites for all simulation engines. *(Skill: `test-master`)*
 
 ### Phase 4: Frontend UI & Interactive Dashboard (Day 5-6)
 - [ ] **Task 4.1:** Establish the Tailwind CSS design system with high-data-density dark theme tokens and monospace styling. *(Skill: `ui-ux-pro-max`, `ui-styling`)*
