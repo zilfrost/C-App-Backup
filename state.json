@@ -1,8 +1,8 @@
 {
   "project": "Automotive Embedded Learning App",
   "version": "1.0.0",
-  "lastUpdated": "2026-11-25T21:58:00+07:00",
-  "activePhase": "Phase 5: STM32F407 Firmware Labs & Code Review",
+  "lastUpdated": "2026-11-25T22:30:00+07:00",
+  "activePhase": "Phase 6: Verification, Packaging & Delivery",
   "phases": {
     "phase1": {
       "name": "Environment Bootstrap & Architecture Design",
@@ -204,7 +204,45 @@
     },
     "phase5": {
       "name": "STM32F407 Firmware Labs & Code Review",
-      "status": "pending"
+      "status": "completed",
+      "completedAt": "2026-11-25T22:30:00+07:00",
+      "tasks": {
+        "task_5_1": {
+          "description": "STM32F407 startup code, linker script, GPIO driver, CAN driver, LED blink lab, CAN loopback lab",
+          "skills": ["embedded-systems", "cpp-pro"],
+          "status": "completed",
+          "completedAt": "2026-11-25T22:25:00+07:00",
+          "artifacts": [
+            "firmware/startup/stm32f407_flash.ld",
+            "firmware/startup/startup_stm32f407.c",
+            "firmware/drivers/gpio_driver.h",
+            "firmware/drivers/gpio_driver.c",
+            "firmware/drivers/can_driver.h",
+            "firmware/drivers/can_driver.c",
+            "firmware/apps/led_blink_lab.c",
+            "firmware/apps/can_loopback_lab.c"
+          ]
+        },
+        "task_5_2": {
+          "description": "MISRA C:2012 audit of all firmware lab code — fixed-width types, volatile correctness, Rule 21.3/17.2",
+          "skills": ["code-reviewer"],
+          "status": "completed",
+          "completedAt": "2026-11-25T22:27:00+07:00",
+          "artifacts": [
+            "docs/phase5-misra-audit.md"
+          ]
+        },
+        "task_5_3": {
+          "description": "HardFault handler (CFSR/BFAR decode, naked assembly trampoline) and HardFault lab (3 fault scenarios)",
+          "skills": ["debugging-wizard"],
+          "status": "completed",
+          "completedAt": "2026-11-25T22:26:00+07:00",
+          "artifacts": [
+            "firmware/startup/hardfault_handler.c",
+            "firmware/apps/hardfault_lab.c"
+          ]
+        }
+      }
     },
     "phase6": {
       "name": "Verification, Packaging & Delivery",

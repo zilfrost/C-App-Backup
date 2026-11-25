@@ -160,3 +160,96 @@ Authored 7 deep, hardware-level lessons with 21 accompanying quiz items and codi
 1. **Task 5.1:** Write bare-metal STM32F407 startup code, linker script, and GPIO/CAN driver exercises (`firmware/startup/`, `firmware/drivers/`, `firmware/apps/`) using `embedded-systems` and `cpp-pro`.
 2. **Task 5.2:** Apply `code-reviewer` to audit firmware lab code for MISRA C:2012 compliance, fixed-width types, and pointer safety.
 3. **Task 5.3:** Build HardFault analysis and stack overflow detection lab scenarios using `debugging-wizard`.
+
+
+---
+
+### [2026-11-25] Phase 5: STM32F407 Firmware Labs & Code Review — COMPLETED
+
+#### Task 5.1: STM32F407 Bare-Metal Firmware (Skills: `embedded-systems`, `cpp-pro`)
+
+**Linker Script — `firmware/startup/stm32f407_flash.ld`:**
+- MEMORY regions: FLASH (rx, 1024K @ 0x08000000), SRAM (rwx, 192K @ 0x20000000), CCM (rw, 64K @ 0x10000000).
+- SECTIONS: `.isr_vector` (KEEP), `.text`, `.ARM.extab`, `.ARM` (exidx), `.data` (LMA=FLASH, VMA=SRAM), `.bss`, stack (`_heap_size = 0` — no dynamic memory), `.ccm_data`.
+- Linker symbol exports: `_sidata`, `_sdata`, `_edata`, `_sbss`, `_ebss`, `_estack`.
+
+**Startup Code — `firmware/startup/startup_stm32f407.c`:**
+- Reset_Handler sequence: FPU enable (CPACR 0xE000ED88), VTOR set to 0x08000000, .data copy (FLASH→SRAM word-by-word), .bss zero-fill, SystemInit() call, main() call, infinite loop safety net.
+- Full Cortex-M4 vector table (IRQ0–IRQ22 implemented; remainder with Default_Handler).
+- `__attribute__((noreturn))` on Reset_Handler and Default_Handler.
+- Weak aliases for all exception handlers.
+
+**GPIO Driver — `firmware/drivers/gpio_driver.[h|c]`:**
+- Register struct `GPIO_TypeDef_t` with volatile fields: MODER, OTYPER, OSPEEDR, PUPDR, IDR, ODR, BSRR, LCKR, AFR[2].
+- `GPIO_Init()`: enables AHB1 clock via RCC->AHB1ENR, configures MODER (2-bit), OTYPER, OSPEEDR, PUPDR, AFR[0/1] (4-bit per pin).
+- `GPIO_SetPin()` / `GPIO_ResetPin()`: **atomic via BSRR** (no read-modify-write).
+- `GPIO_TogglePin()`: XOR on ODR (NOTE: document critical section requirement for multi-task use).
+- `GPIO_ReadPin()`: reads IDR, returns GPIO_PinState_t enum.
+
+**CAN Driver — `firmware/drivers/can_driver.[h|c]`:**
+- Full bxCAN register struct: MCR, MSR, TSR, RF0R, RF1R, IER, ESR, BTR, sTxMailBox[3], sFIFOMailBox[2], FMR, FM1R, FS1R, FFA1R, FA1R, sFilterRegister[28].
+- Bit timing: 500 Kbps @ 42 MHz APB1 → Prescaler=6, BS1=11 tq, BS2=2 tq, SJW=1 tq (derived in comments).
+- `CAN_Init(loopback)`: PA11/PA12 GPIO AF9, bxCAN init+normal mode, filter bank 0 pass-all (FR1=FR2=0).
+- `CAN_Transmit()`: finds free mailbox (TME0→TME1→TME2), packs TDLR/TDHR, sets TXRQ.
+- `CAN_Receive()`: reads FIFO0 RIR/RDTR/RDLR/RDHR, releases RFOM0.
+- `CAN_RxPending()`: returns RF0R.FMP0 (0–3 pending messages).
+
+**LED Blink Lab — `firmware/apps/led_blink_lab.c`:**
+- SysTick configured for 1 ms interrupt at 168 MHz (LOAD = 167,999).
+- `g_systick_ms` volatile counter incremented in SysTick_Handler ISR.
+- Main loop toggles PA5 every 500 ms by comparing `g_systick_ms - last_toggle_ms`.
+- 5 lab exercise questions embedded in source (Q1–Q5 about AHB clock, MODER, volatile, SysTick).
+
+**CAN Loopback Lab — `firmware/apps/can_loopback_lab.c`:**
+- CAN_Init(1) enables loopback mode (BTR.LBKM bit 30).
+- Transmits TEST_FRAME (ID=0x123, DLC=8, payload=0xDEADBEEF_CAFEBABE).
+- Waits up to 10 ms for FIFO0 to receive the loopbacked frame.
+- Verifies ID, DLC, and all 8 bytes; signals PASS (LED on) or FAIL (LED blinks).
+- 5 lab exercise questions embedded (Q1–Q5 about loopback mode, bit timing, filter banks).
+
+#### Task 5.2: MISRA C:2012 Audit (Skill: `code-reviewer`)
+
+Audit report saved to: [`docs/phase5-misra-audit.md`](file:///g:/Learning_C_C++_app/docs/phase5-misra-audit.md)
+
+**Key findings:**
+- ✅ No Critical issues.
+- ⚠️ 2 Major: `GPIO_TogglePin` ODR race (use IDR+BSRR for atomic toggle), CAN init spin loops lack watchdog kick.
+- ⚠️ 3 Minor: vector table covers only 39/82 IRQs, magic numbers in BTR config, NULL constant via `<stddef.h>`.
+- All MISRA Rule 21.3 (no malloc/free), 17.2 (no recursion), 4.6 (fixed-width types), 11.4 (volatile registers) — PASS.
+- 2 documented deviations: Rule 11.3 (intentional null/unaligned pointer in hardfault_lab.c) and Rule 17.2 (intentional recursion in stack overflow scenario).
+
+#### Task 5.3: HardFault Lab (Skill: `debugging-wizard`)
+
+**HardFault Handler — `firmware/startup/hardfault_handler.c`:**
+- Naked assembly trampoline: tests EXC_RETURN[2] to select MSP vs PSP, passes frame pointer to C handler.
+- `HardFault_Handler_C()`: reads CFSR (0xE000ED28), HFSR (0xE000ED2C), BFAR (0xE000ED38), MMFAR (0xE000ED34).
+- Stores fault record in `.noinit` ring buffer (`g_fault_log[16]`, `g_fault_count`) — survives soft reset.
+- Debug build: `bkpt #0` for GDB halt. Release build: AIRCR SYSRESETREQ.
+- `get_fault_count()` / `get_last_fault()` public API for lab test harness.
+- CFSR bit definitions documented (MMFSR, BFSR, UFSR fields).
+
+**HardFault Lab — `firmware/apps/hardfault_lab.c`:**
+- Scenario 1 (LAB_SCENARIO=1): Null pointer dereference → BusFault PRECISERR, BFARVALID=1, BFAR=0x00000000.
+- Scenario 2 (LAB_SCENARIO=2): Unaligned word access (IDR+1) → UsageFault UNALIGNED (bit 24), CCR.UNALIGN_TRP enabled.
+- Scenario 3 (LAB_SCENARIO=3): Infinite recursion with 64-byte local array → BusFault STKERR when SP underflows SRAM.
+- 2 s startup delay for debugger attach before triggering fault.
+- 5 lab exercise questions (Q1–Q5 about CFSR/BFAR fields, EXC_RETURN, STKERR).
+- MISRA deviations documented inline with `/* MISRA Deviation ... */` comments.
+
+---
+
+## 5. Phase 5 Checklist (Completed)
+
+| Task ID | Description | Primary Skills | Status |
+| :--- | :--- | :--- | :--- |
+| **Task 5.1** | STM32F407 startup code, linker script, GPIO + CAN driver exercises | `embedded-systems`, `cpp-pro` | **Completed** |
+| **Task 5.2** | MISRA C:2012 audit of all firmware lab code | `code-reviewer` | **Completed** |
+| **Task 5.3** | HardFault analysis lab (CFSR/BFAR decode, stack overflow) | `debugging-wizard` | **Completed** |
+
+---
+
+## 6. Immediate Next Actions (Phase 6: Verification, Packaging & Delivery)
+1. Bundle all phases into a distributable `.exe` launcher (tools/bootstrap.ps1 extended).
+2. Write end-to-end integration tests.
+3. Push all 5 completed phases to `origin/main` on GitHub.
+4. Final documentation pass.

@@ -79,9 +79,9 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 - [x] **Task 4.3:** Integrate simulators into interactive client-side lab views. *(Skill: `react-expert`)*
 
 ### Phase 5: STM32F407 Firmware Labs & Code Review (Day 7-8)
-- [ ] **Task 5.1:** Write bare-metal STM32F407 startup code, linker script, and GPIO/CAN driver exercises. *(Skill: `embedded-systems`, `cpp-pro`)*
-- [ ] **Task 5.2:** Apply the `code-reviewer` skill to audit firmware lab code for MISRA C compliance, fixed-width types, and pointer safety. *(Skill: `code-reviewer`)*
-- [ ] **Task 5.3:** Build HardFault analysis and stack overflow detection lab scenarios. *(Skill: `debugging-wizard`)*
+- [x] **Task 5.1:** Write bare-metal STM32F407 startup code, linker script, and GPIO/CAN driver exercises. *(Skill: `embedded-systems`, `cpp-pro`)* — COMPLETED 2026-11-25
+- [x] **Task 5.2:** Apply the `code-reviewer` skill to audit firmware lab code for MISRA C compliance, fixed-width types, and pointer safety. *(Skill: `code-reviewer`)* — COMPLETED 2026-11-25
+- [x] **Task 5.3:** Build HardFault analysis and stack overflow detection lab scenarios. *(Skill: `debugging-wizard`)* — COMPLETED 2026-11-25
 
 ### Phase 6: Verification, Packaging & Delivery (Day 9)
 - [ ] **Task 6.1:** Run comprehensive Playwright E2E tests across learner interaction workflows. *(Skill: `playwright-expert`, `test-master`)*
