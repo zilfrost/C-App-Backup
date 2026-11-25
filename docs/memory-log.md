@@ -2,8 +2,8 @@
 
 **Project:** Automotive Embedded Learning App  
 **Target Hardware:** STM32F407 (ARM Cortex-M4, FPU)  
-**Last Updated:** 2026-11-15  
-**Current Phase:** Phase 4 (Frontend UI & Interactive Dashboard) — Phase 3 Completed  
+**Last Updated:** 2026-11-25  
+**Current Phase:** Phase 5 (STM32F407 Firmware Labs & Code Review) — Phase 4 Completed  
 
 ---
 
@@ -124,7 +124,39 @@ Authored 7 deep, hardware-level lessons with 21 accompanying quiz items and codi
 
 ---
 
-## 4. Immediate Next Actions (Phase 4: Frontend UI & Interactive Dashboard)
-1. **Task 4.1:** Establish the Tailwind CSS design system with high-data-density dark theme tokens, monospace styling, and protocol state palettes using `ui-ux-pro-max` and `ui-styling`.
-2. **Task 4.2:** Build Next.js lesson viewer, interactive SVG Gantt scheduler component, and hex bitfield strip inspector using `nextjs-developer` and `react-expert`.
-3. **Task 4.3:** Integrate pure simulation engines (`src/core/`) into interactive client-side lab views.
+### [Day 5-6 - 2026-11-25] Phase 4: Frontend UI & Interactive Dashboard — COMPLETED
+
+#### Task 4.1: Design System & Tailwind Configuration (Skills: `ui-ux-pro-max`, `ui-styling`, `design-system`)
+- Project setup: [`package.json`](file:///g:/Learning_C_C++_app/package.json), [`tsconfig.json`](file:///g:/Learning_C_C++_app/tsconfig.json), [`next.config.ts`](file:///g:/Learning_C_C++_app/next.config.ts), [`tailwind.config.ts`](file:///g:/Learning_C_C++_app/tailwind.config.ts), [`src/styles/globals.css`](file:///g:/Learning_C_C++_app/src/styles/globals.css).
+- High-data-density dark theme (`#0d1117` base, `#161b22` card surface, JetBrains Mono monospace typography, protocol state tokens for CAN/OSEK/UDS/ISO-TP).
+- Core UI primitives: [`src/lib/cn.ts`](file:///g:/Learning_C_C++_app/src/lib/cn.ts), [`src/lib/designTokens.ts`](file:///g:/Learning_C_C++_app/src/lib/designTokens.ts), [`src/components/ui/Badge.tsx`](file:///g:/Learning_C_C++_app/src/components/ui/Badge.tsx), [`src/components/ui/HexCell.tsx`](file:///g:/Learning_C_C++_app/src/components/ui/HexCell.tsx), [`src/components/ui/Panel.tsx`](file:///g:/Learning_C_C++_app/src/components/ui/Panel.tsx).
+
+#### Task 4.2: Next.js App Shell, Lesson Viewer & SVG Gantt (Skills: `nextjs-developer`, `react-expert`)
+- App Router shell: [`src/app/layout.tsx`](file:///g:/Learning_C_C++_app/src/app/layout.tsx), [`src/app/page.tsx`](file:///g:/Learning_C_C++_app/src/app/page.tsx), [`src/app/loading.tsx`](file:///g:/Learning_C_C++_app/src/app/loading.tsx), [`src/app/error.tsx`](file:///g:/Learning_C_C++_app/src/app/error.tsx), [`src/app/simulators/page.tsx`](file:///g:/Learning_C_C++_app/src/app/simulators/page.tsx).
+- Server-rendered curriculum routes: [`src/app/curriculum/[module]/page.tsx`](file:///g:/Learning_C_C++_app/src/app/curriculum/%5Bmodule%5D/page.tsx) and [`src/app/curriculum/[module]/[lesson]/page.tsx`](file:///g:/Learning_C_C++_app/src/app/curriculum/%5Bmodule%5D/%5Blesson%5D/page.tsx).
+- Navigation & domain components: [`Sidebar.tsx`](file:///g:/Learning_C_C++_app/src/components/layout/Sidebar.tsx), [`TopBar.tsx`](file:///g:/Learning_C_C++_app/src/components/layout/TopBar.tsx), [`PageWrapper.tsx`](file:///g:/Learning_C_C++_app/src/components/layout/PageWrapper.tsx), [`ModuleCard.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/ModuleCard.tsx), [`LessonCard.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/LessonCard.tsx), [`QuizBlock.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/QuizBlock.tsx), [`OsekGantt.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/OsekGantt.tsx) (pure SVG interactive timeline).
+
+#### Task 4.3: Interactive Simulator Labs (Skill: `react-expert`)
+- Shared visualizers: [`HexDump.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/HexDump.tsx), [`BitField.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/BitField.tsx), [`ConsoleLog.tsx`](file:///g:/Learning_C_C++_app/src/components/domain/ConsoleLog.tsx).
+- Wired pure Phase 3 engines into 4 client-side interactive labs:
+  1. [`src/app/simulators/osek/page.tsx`](file:///g:/Learning_C_C++_app/src/app/simulators/osek/page.tsx): OSEK Scheduler & PCP lab.
+  2. [`src/app/simulators/can/page.tsx`](file:///g:/Learning_C_C++_app/src/app/simulators/can/page.tsx): CAN 2.0B/FD encoder, arbitration race & J1939 decoder lab.
+  3. [`src/app/simulators/isotp/page.tsx`](file:///g:/Learning_C_C++_app/src/app/simulators/isotp/page.tsx): ISO-TP segmentation & flow control lab.
+  4. [`src/app/simulators/uds/page.tsx`](file:///g:/Learning_C_C++_app/src/app/simulators/uds/page.tsx): UDS Virtual ECU diagnostic session & SecurityAccess lab.
+
+---
+
+## 3. Phase 4 Checklist (Completed)
+
+| Task ID | Description | Primary Skills | Status |
+| :--- | :--- | :--- | :--- |
+| **Task 4.1** | Establish Tailwind CSS dark theme design system & tokens | `ui-ux-pro-max`, `ui-styling`, `design-system` | **Completed** |
+| **Task 4.2** | Build Next.js App Router shell, lesson viewer & SVG Gantt | `nextjs-developer`, `react-expert` | **Completed** |
+| **Task 4.3** | Integrate pure simulation engines into interactive lab views | `react-expert` | **Completed** |
+
+---
+
+## 4. Immediate Next Actions (Phase 5: STM32F407 Firmware Labs & Code Review)
+1. **Task 5.1:** Write bare-metal STM32F407 startup code, linker script, and GPIO/CAN driver exercises (`firmware/startup/`, `firmware/drivers/`, `firmware/apps/`) using `embedded-systems` and `cpp-pro`.
+2. **Task 5.2:** Apply `code-reviewer` to audit firmware lab code for MISRA C:2012 compliance, fixed-width types, and pointer safety.
+3. **Task 5.3:** Build HardFault analysis and stack overflow detection lab scenarios using `debugging-wizard`.

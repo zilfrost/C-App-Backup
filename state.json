@@ -1,8 +1,8 @@
 {
   "project": "Automotive Embedded Learning App",
   "version": "1.0.0",
-  "lastUpdated": "2026-11-15T20:33:00+07:00",
-  "activePhase": "Phase 4: Frontend UI & Interactive Dashboard",
+  "lastUpdated": "2026-11-25T21:58:00+07:00",
+  "activePhase": "Phase 5: STM32F407 Firmware Labs & Code Review",
   "phases": {
     "phase1": {
       "name": "Environment Bootstrap & Architecture Design",
@@ -142,7 +142,65 @@
     },
     "phase4": {
       "name": "Frontend UI & Interactive Dashboard",
-      "status": "pending"
+      "status": "completed",
+      "completedAt": "2026-11-25T21:58:00+07:00",
+      "tasks": {
+        "task_4_1": {
+          "description": "Establish the Tailwind CSS design system with high-data-density dark theme tokens and monospace styling",
+          "skills": ["ui-ux-pro-max", "ui-styling", "design-system"],
+          "status": "completed",
+          "completedAt": "2026-11-25T21:55:00+07:00",
+          "artifacts": [
+            "package.json",
+            "tsconfig.json",
+            "next.config.ts",
+            "tailwind.config.ts",
+            "src/styles/globals.css",
+            "src/lib/cn.ts",
+            "src/lib/designTokens.ts",
+            "src/components/ui/Badge.tsx",
+            "src/components/ui/HexCell.tsx",
+            "src/components/ui/Panel.tsx"
+          ]
+        },
+        "task_4_2": {
+          "description": "Build Next.js lesson viewer, interactive Gantt scheduler component, and hex bitfield strip inspector",
+          "skills": ["nextjs-developer", "react-expert"],
+          "status": "completed",
+          "completedAt": "2026-11-25T21:57:00+07:00",
+          "artifacts": [
+            "src/app/layout.tsx",
+            "src/app/page.tsx",
+            "src/app/loading.tsx",
+            "src/app/error.tsx",
+            "src/app/curriculum/[module]/page.tsx",
+            "src/app/curriculum/[module]/[lesson]/page.tsx",
+            "src/app/simulators/page.tsx",
+            "src/components/layout/Sidebar.tsx",
+            "src/components/layout/TopBar.tsx",
+            "src/components/layout/PageWrapper.tsx",
+            "src/components/domain/ModuleCard.tsx",
+            "src/components/domain/LessonCard.tsx",
+            "src/components/domain/QuizBlock.tsx",
+            "src/components/domain/OsekGantt.tsx"
+          ]
+        },
+        "task_4_3": {
+          "description": "Integrate simulators into interactive client-side lab views",
+          "skills": ["react-expert"],
+          "status": "completed",
+          "completedAt": "2026-11-25T21:58:00+07:00",
+          "artifacts": [
+            "src/app/simulators/osek/page.tsx",
+            "src/app/simulators/can/page.tsx",
+            "src/app/simulators/isotp/page.tsx",
+            "src/app/simulators/uds/page.tsx",
+            "src/components/domain/HexDump.tsx",
+            "src/components/domain/BitField.tsx",
+            "src/components/domain/ConsoleLog.tsx"
+          ]
+        }
+      }
     },
     "phase5": {
       "name": "STM32F407 Firmware Labs & Code Review",

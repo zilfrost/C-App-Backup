@@ -74,9 +74,9 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 - [x] **Task 3.4:** Execute unit test suites for all simulation engines. *(Skill: `test-master`)*
 
 ### Phase 4: Frontend UI & Interactive Dashboard (Day 5-6)
-- [ ] **Task 4.1:** Establish the Tailwind CSS design system with high-data-density dark theme tokens and monospace styling. *(Skill: `ui-ux-pro-max`, `ui-styling`)*
-- [ ] **Task 4.2:** Build Next.js lesson viewer, interactive Gantt scheduler component, and hex bitfield strip inspector. *(Skill: `nextjs-developer`, `react-expert`)*
-- [ ] **Task 4.3:** Integrate simulators into interactive client-side lab views. *(Skill: `react-expert`)*
+- [x] **Task 4.1:** Establish the Tailwind CSS design system with high-data-density dark theme tokens and monospace styling. *(Skill: `ui-ux-pro-max`, `ui-styling`)*
+- [x] **Task 4.2:** Build Next.js lesson viewer, interactive Gantt scheduler component, and hex bitfield strip inspector. *(Skill: `nextjs-developer`, `react-expert`)*
+- [x] **Task 4.3:** Integrate simulators into interactive client-side lab views. *(Skill: `react-expert`)*
 
 ### Phase 5: STM32F407 Firmware Labs & Code Review (Day 7-8)
 - [ ] **Task 5.1:** Write bare-metal STM32F407 startup code, linker script, and GPIO/CAN driver exercises. *(Skill: `embedded-systems`, `cpp-pro`)*
