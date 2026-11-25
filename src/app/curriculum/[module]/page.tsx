@@ -56,29 +56,37 @@ function parseFrontmatter(raw: string): { frontmatter: Record<string, unknown>; 
 }
 
 const MODULE_META: Record<string, { title: string; description: string }> = {
-  '00-mcu-fundamentals': {
+  '00-program-lifecycle': {
+    title: 'Program Lifecycle',
+    description: 'Reset vectors, startup code, linker scripts, stack/heap, and Cortex-M4 boot sequence',
+  },
+  '01-firmware-c-cpp': {
+    title: 'Embedded C/C++ & MISRA',
+    description: 'volatile hardware registers, atomic bit manipulation, fixed-width types, and MISRA C:2012',
+  },
+  '02-mcu-fundamentals': {
     title: 'MCU Fundamentals',
-    description: 'Reset vectors, startup code, stack/heap, and Cortex-M boot sequence',
+    description: 'STM32F407 NVIC interrupts, timers, DMA transfers, and cache coherence',
   },
-  '01-osek-vdx': {
-    title: 'OSEK/VDX & AUTOSAR OS',
-    description: 'OIL config, task states, Priority Ceiling Protocol, alarms, ISR categories',
+  '03-rtos-osek-trampoline': {
+    title: 'OSEK / Trampoline OS',
+    description: 'OIL configuration, task states, Priority Ceiling Protocol, alarms, and ISR2',
   },
-  '02-can-bus': {
-    title: 'CAN / CAN FD Bus',
-    description: 'Frame arbitration, bit stuffing, error frames, NRZ encoding',
+  '04-automotive-networks': {
+    title: 'CAN / CAN FD & J1939',
+    description: 'Frame arbitration, bit stuffing, CRC-15, and J1939 PGN/SPN decoding',
   },
-  '03-j1939': {
-    title: 'SAE J1939',
-    description: 'PGN structure, SPN decoding, address claiming, transport protocol',
+  '05-diagnostics-uds': {
+    title: 'ISO-TP & UDS (ISO 14229)',
+    description: 'Multi-frame transport, diagnostic services, SID/NRC, and security access',
   },
-  '04-iso-tp': {
-    title: 'ISO-TP (ISO 15765-2)',
-    description: 'SF/FF/CF/FC frame types, block size, STmin, flow control',
+  '06-autosar-classic': {
+    title: 'AUTOSAR Classic',
+    description: 'Layered BSW architecture, RTE contracts, Virtual Functional Bus, and ARXML',
   },
-  '05-uds': {
-    title: 'UDS (ISO 14229)',
-    description: 'Diagnostic services, SID/NRC, security access, DTCs',
+  '07-safety-and-quality': {
+    title: 'ISO 26262 & Quality',
+    description: 'ASIL decomposition, static analysis, and deterministic verification',
   },
 };
 
@@ -98,8 +106,13 @@ async function getLessonsForModule(moduleSlug: string): Promise<LessonFrontmatte
 
       lessons.push({
         title: (frontmatter.title as string) || slug,
-        estimatedMinutes: (frontmatter.estimatedMinutes as number) || 15,
-        difficulty: (frontmatter.difficulty as LessonFrontmatter['difficulty']) || 'intermediate',
+        estimatedMinutes:
+          (frontmatter.est_minutes as number) ||
+          (frontmatter.estimatedMinutes as number) ||
+          15,
+        difficulty:
+          ((frontmatter.level || frontmatter.difficulty) as LessonFrontmatter['difficulty']) ||
+          'intermediate',
         tags: (frontmatter.tags as string[]) || [],
         slug,
         order: (frontmatter.order as number) || 0,

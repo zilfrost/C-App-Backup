@@ -121,10 +121,15 @@ function parseFrontmatter(raw: string): { meta: LessonMeta; body: string } {
 
   const meta: LessonMeta = {
     title: (result.title as string) || 'Untitled Lesson',
-    estimatedMinutes: (result.estimatedMinutes as number) || 15,
-    difficulty: (result.difficulty as LessonMeta['difficulty']) || 'intermediate',
+    estimatedMinutes:
+      (result.est_minutes as number) || (result.estimatedMinutes as number) || 15,
+    difficulty:
+      ((result.level || result.difficulty) as LessonMeta['difficulty']) || 'intermediate',
     tags: (result.tags as string[]) || [],
-    exercise: result.exercise as string | undefined,
+    exercise:
+      typeof result.exercise === 'object' && result.exercise !== null
+        ? ((result.exercise as Record<string, unknown>).spec as string | undefined)
+        : (result.exercise as string | undefined),
     quiz: result.quiz as Quiz | undefined,
     nextLesson: result.nextLesson as string | undefined,
     prevLesson: result.prevLesson as string | undefined,
@@ -265,6 +270,23 @@ export default async function LessonPage({ params }: PageProps) {
   const { meta, body } = parseFrontmatter(raw);
   const htmlBody = renderMarkdown(body);
 
+  // Load external quiz JSON if present in content/quizzes/<lesson>.quiz.json
+  let externalQuizzes: Array<{
+    id: string;
+    type: string;
+    question: string;
+    options?: Array<{ key: string; text: string }>;
+    answer: string;
+    explanation: string;
+  }> = [];
+  try {
+    const quizPath = path.join(process.cwd(), 'content', 'quizzes', `${lessonSlug}.quiz.json`);
+    const quizRaw = await fs.readFile(quizPath, 'utf-8');
+    externalQuizzes = JSON.parse(quizRaw);
+  } catch {
+    // No external quiz file for this lesson
+  }
+
   return (
     <PageWrapper maxWidth="3xl">
       {/* Breadcrumb */}
@@ -307,13 +329,13 @@ export default async function LessonPage({ params }: PageProps) {
 
       {/* Exercise block */}
       {meta.exercise && (
-        <div className="mb-8 bg-[#161b22] border border-cyan-500/20 rounded-lg p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest">
-              ⚡ Hands-On Exercise
+        <div className="mb-8 rounded-md border border-amber-500/30 bg-[#11161f] p-5">
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-400">
+              STM32F407 Firmware Exercise
             </span>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">{meta.exercise}</p>
+          <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-line">{meta.exercise}</p>
         </div>
       )}
 
@@ -328,6 +350,20 @@ export default async function LessonPage({ params }: PageProps) {
           />
         </div>
       )}
+
+      {/* External JSON Quiz items */}
+      {externalQuizzes
+        .filter((q) => q.type === 'single' && Array.isArray(q.options))
+        .map((q) => (
+          <div key={q.id} className="mb-6">
+            <QuizBlock
+              question={q.question}
+              options={q.options!.map((o) => ({ id: o.key, text: o.text }))}
+              correctAnswerId={q.answer}
+              explanation={q.explanation}
+            />
+          </div>
+        ))}
 
       {/* Lesson navigation */}
       <div className="pt-6 border-t border-white/10 flex items-center justify-between gap-4 text-xs font-mono">

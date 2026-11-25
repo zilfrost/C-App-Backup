@@ -1,37 +1,34 @@
-import type { Metadata } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
 import '../styles/globals.css';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  variable: '--font-ibm-plex-sans',
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+});
+
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'AutoEmbedded Academy',
-    template: '%s | AutoEmbedded Academy',
+    default: 'AutoEmbedded Workbench',
+    template: '%s | AutoEmbedded Workbench',
   },
   description:
-    'Master automotive embedded software: OSEK/VDX, AUTOSAR, CAN, ISO-TP, UDS, and Cortex-M systems through interactive lessons and real-time simulators.',
-  keywords: [
-    'OSEK',
-    'AUTOSAR',
-    'CAN bus',
-    'ISO-TP',
-    'UDS',
-    'automotive embedded',
-    'Cortex-M',
-    'MISRA C',
-    'ISO 26262',
-  ],
-  authors: [{ name: 'AutoEmbedded Academy' }],
-  creator: 'AutoEmbedded Academy',
-  themeColor: '#0d1117',
+    'Automotive embedded systems engineering workbench: STM32F407 C/C++, MISRA C:2012, OSEK/VDX, CAN/J1939, ISO-TP, and UDS diagnostics.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0b0e14',
 };
 
 export default function RootLayout({
@@ -42,13 +39,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${jetbrainsMono.variable} font-mono antialiased bg-[#0d1117] text-gray-100 min-h-screen`}
+        className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#0b0e14] text-[#e6edf3] min-h-screen`}
       >
         <div className="flex h-screen overflow-hidden">
           <Sidebar />
-          <div className="flex flex-col flex-1 overflow-hidden">
+          <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
             <TopBar />
-            <main className="flex-1 overflow-y-auto bg-[#0d1117]">
+            <main className="flex-1 overflow-y-auto bg-[#0b0e14]">
               {children}
             </main>
           </div>

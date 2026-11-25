@@ -8,22 +8,13 @@ interface ModuleCardProps {
   accentColor?: string;
 }
 
-const ACCENT_BORDER: Record<string, string> = {
-  cyan: 'group-hover:border-cyan-500/40',
-  amber: 'group-hover:border-amber-500/40',
-  yellow: 'group-hover:border-yellow-500/40',
-  green: 'group-hover:border-green-500/40',
-  violet: 'group-hover:border-violet-500/40',
-  teal: 'group-hover:border-teal-500/40',
-};
-
-const ACCENT_BADGE: Record<string, string> = {
-  cyan: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
-  amber: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-  yellow: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30',
-  green: 'bg-green-500/10 text-green-400 border-green-500/30',
-  violet: 'bg-violet-500/10 text-violet-400 border-violet-500/30',
-  teal: 'bg-teal-500/10 text-teal-400 border-teal-500/30',
+const ACCENT_CODE: Record<string, string> = {
+  cyan: 'text-cyan-400 border-cyan-500/30 bg-cyan-500/10',
+  amber: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
+  yellow: 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10',
+  green: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
+  violet: 'text-violet-400 border-violet-500/30 bg-violet-500/10',
+  teal: 'text-teal-400 border-teal-500/30 bg-teal-500/10',
 };
 
 export function ModuleCard({
@@ -35,42 +26,48 @@ export function ModuleCard({
   protocols,
   accentColor = 'cyan',
 }: ModuleCardProps) {
-  const hoverBorder = ACCENT_BORDER[accentColor] ?? ACCENT_BORDER.cyan;
-  const numBadge = ACCENT_BADGE[accentColor] ?? ACCENT_BADGE.cyan;
+  const codeBadge = ACCENT_CODE[accentColor] ?? ACCENT_CODE.cyan;
+  const isReady = status === 'available' || status === 'completed';
 
   return (
     <div
-      className={`h-full rounded-lg border border-[#30363d] bg-[#161b22] p-5 transition-all duration-150 ${hoverBorder} flex flex-col justify-between`}
+      className={`h-full rounded-md border p-4 transition-colors flex flex-col justify-between ${
+        isReady
+          ? 'border-[#262d38] bg-[#11161f] group-hover:border-cyan-500/50 group-hover:bg-[#141a24]'
+          : 'border-[#1c212b] bg-[#0e1219] opacity-75 group-hover:opacity-100 group-hover:border-[#2a313d]'
+      }`}
     >
       <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-bold ${numBadge}`}
+            className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${codeBadge}`}
           >
             MOD {id}
           </span>
-          <span className="rounded border border-white/10 bg-[#0d1117] px-2 py-0.5 font-mono text-[11px] text-gray-400">
-            {status === 'completed'
-              ? 'COMPLETED'
-              : status === 'coming-soon'
-              ? 'SOON'
-              : `${lessonCount} LESSONS`}
-          </span>
+          {status === 'available' ? (
+            <span className="font-mono text-[11px] text-emerald-400">
+              {lessonCount} lessons
+            </span>
+          ) : status === 'completed' ? (
+            <span className="font-mono text-[11px] text-cyan-400">Completed</span>
+          ) : (
+            <span className="font-mono text-[11px] text-gray-500">Planned</span>
+          )}
         </div>
 
-        <h3 className="mb-1.5 font-mono text-base font-semibold text-gray-100 group-hover:text-white">
+        <h3 className="mb-1 text-sm font-semibold text-gray-100 group-hover:text-white">
           {title}
         </h3>
-        <p className="mb-4 text-xs leading-relaxed text-gray-400">
+        <p className="mb-3 text-xs leading-relaxed text-gray-400">
           {subtitle}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/5">
+      <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-[#1d232d]">
         {protocols.map((proto) => (
           <span
             key={proto}
-            className="rounded bg-[#0d1117] px-2 py-0.5 font-mono text-[11px] text-gray-400 border border-white/5"
+            className="rounded bg-[#0b0e14] px-1.5 py-0.5 font-mono text-[10px] text-gray-400 border border-[#1f2530]"
           >
             {proto}
           </span>

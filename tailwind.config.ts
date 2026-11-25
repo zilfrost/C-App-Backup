@@ -16,16 +16,21 @@ const config: Config = {
     extend: {
       // ─── Typography ──────────────────────────────────────────────────────────
       fontFamily: {
-        // Engineering monospace stack — JetBrains Mono preferred, Fira Code fallback
+        // Engineering monospace stack — JetBrains Mono for code, hex, registers
         mono: [
+          'var(--font-jetbrains-mono)',
           'JetBrains Mono',
           'Fira Code',
-          'Cascadia Code',
           'Consolas',
           ...fontFamily.mono,
         ],
-        // UI sans for labels and headings
-        sans: ['Inter', 'system-ui', ...fontFamily.sans],
+        // UI & prose sans — IBM Plex Sans for crisp technical readability
+        sans: [
+          'var(--font-ibm-plex-sans)',
+          'IBM Plex Sans',
+          'system-ui',
+          ...fontFamily.sans,
+        ],
       },
 
       // ─── Color Tokens ─────────────────────────────────────────────────────────

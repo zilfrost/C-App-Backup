@@ -19,7 +19,7 @@ export class UdsVirtualEcu {
 
   // Stored Data Identifiers (DIDs)
   private didStore: Map<number, number[]> = new Map([
-    [0xF190, Array.from(Buffer.from("WVWZZZ1KZAW123456", "ascii"))], // Standard VIN (17 bytes)
+    [0xF190, Array.from("WVWZZZ1KZAW123456", (c) => c.charCodeAt(0))], // Standard VIN (17 bytes)
     [0xF186, [DiagnosticSession.DEFAULT]],                          // Active session
     [0xF189, [0x01, 0x00, 0x02]],                                   // Software Version 1.0.2
     [0xF18C, [0x53, 0x54, 0x4D, 0x33, 0x32, 0x46, 0x34, 0x30, 0x37]], // ECU Serial "STM32F407"
