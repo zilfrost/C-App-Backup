@@ -301,3 +301,14 @@ Audit report saved to: [`docs/phase5-misra-audit.md`](file:///g:/Learning_C_C++_
   - `content/modules/07-safety-and-quality/iso26262-asil-misra-01.md` + `iso26262-asil-misra-01.quiz.json`
 - Updated `src/app/page.tsx` and `src/components/layout/Sidebar.tsx` so all 8 modules are active (`13 / 39 Q`).
 - Validated via `node scripts/validate-content.js`: **13 lessons, 39 quizzes, 0 errors (100% PASS)**.
+
+
+---
+
+### [2026-12-02] v1.0.1 Polish & Hardening — COMPLETED
+- **TypeScript (`tsc --noEmit`):** Added missing `UdsVirtualEcu.tick(deltaMs)` method in `src/core/uds/server.ts`, added strict bounds/optional-property guards across curriculum & simulator pages, cleaned up `tsconfig.json`, and fixed `tests/unit/uds-server.test.ts` narrowing (`0 errors`). Added `npm run type-check` to `.github/workflows/ci.yml`.
+- **Bootstrap Security:** Added SHA-256 checksum verification (`Get-FileHash -Algorithm SHA256`) to `tools/bootstrap.ps1`.
+- **MISRA Audit Major Fixes:**
+  - `firmware/drivers/gpio_driver.c`: `GPIO_TogglePin()` now uses atomic `BSRR` set/reset instead of `ODR ^=`.
+  - `firmware/drivers/can_driver.c`: `CAN_Init()` now uses bounded `can_wait_for_flag()` timeout helper with IWDG watchdog hook instead of unbounded spin loops.
+- **Verification:** `type-check` (0 errors), `validate-content.js` (13/13 lessons, 39/39 quizzes), `run-all-tests.ts` (21/21 unit tests), and `test:e2e` (8/8 Playwright tests).

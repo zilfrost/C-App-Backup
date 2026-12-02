@@ -54,7 +54,7 @@ export async function runUdsTests(): Promise<{ name: string; passed: boolean; er
     if (!resp.isPositive || resp.sid !== 0x50) {
       throw new Error(`Session change failed: 0x${resp.sid.toString(16)}`);
     }
-    if (ecu.activeSession !== DiagnosticSession.EXTENDED) {
+    if ((ecu.activeSession as DiagnosticSession) !== DiagnosticSession.EXTENDED) {
       throw new Error("Active session was not updated to Extended.");
     }
   });

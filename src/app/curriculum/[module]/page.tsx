@@ -25,8 +25,8 @@ function parseFrontmatter(raw: string): { frontmatter: Record<string, unknown>; 
     return { frontmatter: {}, body: raw };
   }
 
-  const yamlBlock = match[1];
-  const body = match[2];
+  const yamlBlock = match[1] ?? '';
+  const body = match[2] ?? raw;
   const frontmatter: Record<string, unknown> = {};
 
   for (const line of yamlBlock.split('\n')) {
@@ -207,7 +207,7 @@ export default async function ModulePage({ params }: PageProps) {
         <Link href="/" className="text-gray-500 hover:text-cyan-400 transition-colors">
           ← All Modules
         </Link>
-        {lessons.length > 0 && (
+        {lessons[0] && (
           <Link
             href={`/curriculum/${moduleSlug}/${lessons[0].slug}`}
             className="px-4 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 rounded transition-all"

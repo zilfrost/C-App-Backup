@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      - name: TypeScript type-check
+        run: npm run type-check
       - name: Validate curriculum content & quizzes
         run: node scripts/validate-content.js
       - name: Run core simulation engine unit tests

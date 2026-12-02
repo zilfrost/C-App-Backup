@@ -29,6 +29,24 @@ export class UdsVirtualEcu {
   constructor() {}
 
   /**
+   * Advances the ECU S3 server keepalive timer in non-default sessions.
+   * Falls back to Default Session and locks security on S3 timeout (5000 ms).
+   */
+  public tick(deltaMs: number): void {
+    if (this.activeSession === DiagnosticSession.DEFAULT) {
+      this.lastTesterPresentTick = 0;
+      return;
+    }
+    this.lastTesterPresentTick += deltaMs;
+    if (this.lastTesterPresentTick >= this.s3Ms) {
+      this.activeSession = DiagnosticSession.DEFAULT;
+      this.securityState = SecurityState.LOCKED;
+      this.didStore.set(0xF186, [DiagnosticSession.DEFAULT]);
+      this.lastTesterPresentTick = 0;
+    }
+  }
+
+  /**
    * Processes a raw UDS diagnostic request buffer and returns the ECU response.
    */
   public processRequest(request: number[]): UdsResponse {

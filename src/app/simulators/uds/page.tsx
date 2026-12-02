@@ -122,8 +122,11 @@ export default function UdsLabPage() {
       const seed = resp.payload.slice(1, 5);
       setSeedBytes(seed);
       // Compute expected key hint or leave editable
-      const seedVal =
-        ((seed[0] << 24) | (seed[1] << 16) | (seed[2] << 8) | seed[3]) >>> 0;
+      const b0 = seed[0] ?? 0;
+      const b1 = seed[1] ?? 0;
+      const b2 = seed[2] ?? 0;
+      const b3 = seed[3] ?? 0;
+      const seedVal = ((b0 << 24) | (b1 << 16) | (b2 << 8) | b3) >>> 0;
       const xored = (seedVal ^ 0xa5a55a5a) >>> 0;
       const keyVal = ((xored << 3) | (xored >>> 29)) >>> 0;
       const computed = [
@@ -160,7 +163,10 @@ export default function UdsLabPage() {
     [appendLog, syncEcuState]
   );
 
-  const sessionInfo = SESSION_META[session] ?? SESSION_META[DiagnosticSession.DEFAULT];
+  const sessionInfo = SESSION_META[session] ?? {
+    label: `Session 0x${session.toString(16).padStart(2, '0')}`,
+    cls: 'border-[#30363d] bg-[#0d1117] text-gray-300',
+  };
   const responseBytes = lastResponse
     ? [lastResponse.sid, ...lastResponse.payload]
     : [];

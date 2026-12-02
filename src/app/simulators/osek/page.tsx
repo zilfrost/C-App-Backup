@@ -352,7 +352,7 @@ export default function OsekLabPage() {
                 {TASK_NAMES.map((name, idx) => {
                   const t = snapshot.tasks.get(name);
                   const isRunning = snapshot.running === name;
-                  const basePriority = [3, 2, 1][idx];
+                  const basePriority = [3, 2, 1][idx] ?? 0;
                   return (
                     <tr
                       key={name}

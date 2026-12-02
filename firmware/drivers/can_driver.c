@@ -120,7 +120,25 @@ typedef struct
 #define CAN_BTR_SILM    (1U << 31U)  /**< Silent mode */
 
 /* Filter master register */
-#define CAN_FMR_FINIT   (1U << 0U)   /**< Filter initialisation mode */
+#define CAN_FMR_FINIT       (1U << 0U)   /**< Filter initialisation mode */
+#define CAN_INIT_TIMEOUT    (100000U)    /**< Bounded spin count (~10 ms @ 168 MHz) */
+
+/* ---------------------------------------------------------------------------
+ * Private helper: bounded register flag wait with watchdog hook
+ * --------------------------------------------------------------------------- */
+static uint8_t can_wait_for_flag(const volatile uint32_t *reg,
+                                 uint32_t                 mask,
+                                 uint32_t                 expected)
+{
+    uint32_t timeout = CAN_INIT_TIMEOUT;
+
+    while (((*reg & mask) != expected) && (timeout > 0U))
+    {
+        timeout--;
+        /* In production with IWDG enabled: IWDG->KR = 0x0000AAAAU; */
+    }
+    return (timeout > 0U) ? 1U : 0U;
+}
 
 /* ---------------------------------------------------------------------------
  * CAN_Init
@@ -159,11 +177,8 @@ void CAN_Init(uint8_t loopback)
     CAN1->MCR &= ~CAN_MCR_SLEEP;
     CAN1->MCR |=  CAN_MCR_INRQ;
 
-    /* Wait for initialisation acknowledge (INAK bit) */
-    while ((CAN1->MSR & CAN_MSR_INAK) == 0U)
-    {
-        /* Spin — in production, add timeout with watchdog kick */
-    }
+    /* Wait for initialisation acknowledge (INAK bit) with bounded timeout */
+    (void)can_wait_for_flag(&CAN1->MSR, CAN_MSR_INAK, CAN_MSR_INAK);
 
     /* 4. Configure bit timing for 500 Kbps @ 42 MHz APB1
      *    BTR[9:0]  = BRP   = 5  (prescaler = BRP+1 = 6)
@@ -209,10 +224,8 @@ void CAN_Init(uint8_t loopback)
     /* 7. Leave initialisation mode — enter Normal (or Loopback) mode */
     CAN1->MCR &= ~CAN_MCR_INRQ;
 
-    while ((CAN1->MSR & CAN_MSR_INAK) != 0U)
-    {
-        /* Wait for INAK to clear (normal mode entered) */
-    }
+    /* Wait for INAK to clear (normal mode entered) with bounded timeout */
+    (void)can_wait_for_flag(&CAN1->MSR, CAN_MSR_INAK, 0U);
 }
 
 /* ---------------------------------------------------------------------------

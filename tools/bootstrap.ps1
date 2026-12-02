@@ -110,6 +110,17 @@ function Check-And-Provision-Toolchain {
     $zipPath = Join-Path $ToolsDir "$Key.tmp.zip"
     try {
         Invoke-WebRequest -Uri $Info.Url -OutFile $zipPath -UseBasicParsing
+        if ($Info.Sha256) {
+            $actualHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash
+            if ($actualHash -ne $Info.Sha256) {
+                throw "SHA-256 mismatch for $($Info.Name): expected $($Info.Sha256), got $actualHash"
+            }
+            Write-Host "  [VERIFIED] SHA-256 checksum matched." -ForegroundColor Green
+        }
+        else {
+            $actualHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash
+            Write-Host "  [INFO] Archive SHA-256: $actualHash (unpinned)" -ForegroundColor DarkGray
+        }
         Write-Host "  [EXTRACTING] Extracting to $($Info.Dir)..." -ForegroundColor Cyan
         
         if (Test-Path $Info.Dir) {

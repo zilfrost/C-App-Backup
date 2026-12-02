@@ -22,10 +22,10 @@ interface LessonMeta {
   estimatedMinutes: number;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   tags: string[];
-  exercise?: string;
-  quiz?: Quiz;
-  nextLesson?: string;
-  prevLesson?: string;
+  exercise?: string | undefined;
+  quiz?: Quiz | undefined;
+  nextLesson?: string | undefined;
+  prevLesson?: string | undefined;
 }
 
 /**
@@ -48,8 +48,8 @@ function parseFrontmatter(raw: string): { meta: LessonMeta; body: string } {
     };
   }
 
-  const yamlBlock = match[1];
-  const body = match[2];
+  const yamlBlock = match[1] ?? '';
+  const body = match[2] ?? raw;
 
   function parseValue(val: string): unknown {
     const v = val.trim();
@@ -72,7 +72,7 @@ function parseFrontmatter(raw: string): { meta: LessonMeta; body: string } {
   let nestedLines: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     if (!line.trim()) continue;
 
     const indented = line.startsWith('  ');
@@ -208,13 +208,13 @@ function renderMarkdown(md: string): string {
 
     if (h1) {
       closeParagraph();
-      html += `<h1 class="text-xl font-bold text-gray-100 mt-8 mb-4 pb-2 border-b border-white/10">${inlineFormat(h1[1])}</h1>\n`;
+      html += `<h1 class="text-xl font-bold text-gray-100 mt-8 mb-4 pb-2 border-b border-white/10">${inlineFormat(h1[1] ?? '')}</h1>\n`;
     } else if (h2) {
       closeParagraph();
-      html += `<h2 class="text-lg font-semibold text-cyan-400 mt-6 mb-3">${inlineFormat(h2[1])}</h2>\n`;
+      html += `<h2 class="text-lg font-semibold text-cyan-400 mt-6 mb-3">${inlineFormat(h2[1] ?? '')}</h2>\n`;
     } else if (h3) {
       closeParagraph();
-      html += `<h3 class="text-base font-semibold text-amber-400 mt-4 mb-2">${inlineFormat(h3[1])}</h3>\n`;
+      html += `<h3 class="text-base font-semibold text-amber-400 mt-4 mb-2">${inlineFormat(h3[1] ?? '')}</h3>\n`;
     } else if (line.match(/^---+$/)) {
       closeParagraph();
       html += '<hr class="border-white/10 my-6" />\n';

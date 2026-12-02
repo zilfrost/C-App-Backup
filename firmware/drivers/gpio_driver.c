@@ -193,14 +193,23 @@ void GPIO_ResetPin(GPIO_Port_t port, GPIO_Pin_t pin)
 }
 
 /* ---------------------------------------------------------------------------
- * GPIO_TogglePin — XOR on ODR
- * Note: ODR is NOT atomic for multi-pin scenarios; protect with critical
- * section if multiple tasks may toggle different pins on the same port.
+ * GPIO_TogglePin — atomic set/reset via BSRR
+ * Reads current ODR bit and writes BSRR[15:0] or BSRR[31:16] so concurrent
+ * writes to other pins on the same port are never clobbered.
  * --------------------------------------------------------------------------- */
 void GPIO_TogglePin(GPIO_Port_t port, GPIO_Pin_t pin)
 {
     GPIO_TypeDef_t *gpio = gpio_get_port(port);
-    gpio->ODR ^= (1U << (uint32_t)pin);
+    uint32_t        pin_bit = (1U << (uint32_t)pin);
+
+    if ((gpio->ODR & pin_bit) != 0U)
+    {
+        gpio->BSRR = (pin_bit << 16U);   /* Atomic reset */
+    }
+    else
+    {
+        gpio->BSRR = pin_bit;            /* Atomic set */
+    }
 }
 
 /* ---------------------------------------------------------------------------
