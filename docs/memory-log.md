@@ -253,3 +253,37 @@ Audit report saved to: [`docs/phase5-misra-audit.md`](file:///g:/Learning_C_C++_
 2. Write end-to-end integration tests.
 3. Push all 5 completed phases to `origin/main` on GitHub.
 4. Final documentation pass.
+
+
+---
+
+### [2026-12-02] Phase 6: Verification, Packaging & Delivery — COMPLETED
+
+#### Task 6.1: Playwright E2E Verification (Skills: `playwright-expert`, `test-master`)
+- Installed `@playwright/test` and Chromium browser binary.
+- Created [`playwright.config.ts`](file:///g:/Learning_C_C++_app/playwright.config.ts) and Page Object Models in `tests/e2e/pages/`:
+  - [`DashboardPage.ts`](file:///g:/Learning_C_C++_app/tests/e2e/pages/DashboardPage.ts), [`LessonPage.ts`](file:///g:/Learning_C_C++_app/tests/e2e/pages/LessonPage.ts), [`SimulatorsPage.ts`](file:///g:/Learning_C_C++_app/tests/e2e/pages/SimulatorsPage.ts).
+- Created E2E specs [`curriculum.spec.ts`](file:///g:/Learning_C_C++_app/tests/e2e/curriculum.spec.ts) and [`simulators.spec.ts`](file:///g:/Learning_C_C++_app/tests/e2e/simulators.spec.ts).
+- **Bug fixed during E2E:** Replaced `Date.now()` in initial SSR log state of `src/app/simulators/isotp/page.tsx` and `src/app/simulators/uds/page.tsx` with deterministic `0` to eliminate React hydration mismatch errors.
+- **Verification result:** `npm.cmd run test:e2e` — **8/8 tests passed (10.1s)**. Content CI (`node scripts/validate-content.js`) — **7/7 lessons, 21/21 quizzes PASS**. Unit tests (`node tests/unit/run-all-tests.ts`) — **21/21 PASS**.
+
+#### Task 6.2: Standalone Launcher & CI Packaging (Skills: `devops-engineer`, `cli-developer`)
+- [`tools/launcher/main.go`](file:///g:/Learning_C_C++_app/tools/launcher/main.go) + [`tools/launcher/go.mod`](file:///g:/Learning_C_C++_app/tools/launcher/go.mod): Go CLI wrapper with `--help`, `--version`, `--check-only`, `--force-download`, `--port`, `--no-browser`, session-scoped `PATH` isolation, and graceful `SIGINT`/`SIGTERM` handling.
+- [`tools/launcher.py`](file:///g:/Learning_C_C++_app/tools/launcher.py): Python/PyInstaller equivalent launcher.
+- [`tools/build-launcher.ps1`](file:///g:/Learning_C_C++_app/tools/build-launcher.ps1): Builds `dist/automotive-learning-launcher.exe` via Go or PyInstaller *(note: `go` and `pyinstaller` are not installed on the current build host, so `.exe` compilation is wired in GitHub Actions `windows-latest` job)*.
+- [`.github/workflows/ci.yml`](file:///g:/Learning_C_C++_app/.github/workflows/ci.yml): CI pipeline running content validation, unit tests, Playwright E2E, and Windows `.exe` artifact packaging.
+
+#### Task 6.3: Pre-Mortem & Release Documentation (Skills: `the-fool`, `code-documenter`)
+- [`docs/pre-mortem-evaluation.md`](file:///g:/Learning_C_C++_app/docs/pre-mortem-evaluation.md): Ranked failure narratives, early warning signs, mitigations, and v1.0.1 follow-ups (`tsc --noEmit` strictness cleanup & SHA-256 pinning in `bootstrap.ps1`).
+- [`docs/release-notes.md`](file:///g:/Learning_C_C++_app/docs/release-notes.md): v1.0.0 release summary and quick-start commands.
+- [`README.md`](file:///g:/Learning_C_C++_app/README.md): Updated all 6 roadmap phases to **Completed**.
+
+---
+
+## 7. Phase 6 Checklist (Completed)
+
+| Task ID | Description | Primary Skills | Status |
+| :--- | :--- | :--- | :--- |
+| **Task 6.1** | Playwright E2E tests across learner workflows | `playwright-expert`, `test-master` | **Completed** |
+| **Task 6.2** | Standalone `.exe` launcher wrapper & CI packaging | `devops-engineer`, `cli-developer` | **Completed** |
+| **Task 6.3** | Pre-mortem evaluation & release documentation | `the-fool`, `code-documenter` | **Completed** |

@@ -54,3 +54,10 @@ Thumbs.db
 [Dd]esktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+
+# Playwright Artifacts
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

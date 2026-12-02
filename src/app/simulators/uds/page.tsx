@@ -68,7 +68,7 @@ export default function UdsLabPage() {
   const [lastResponse, setLastResponse] = useState<UdsResponse | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([
     {
-      timestamp: Date.now(),
+      timestamp: 0,
       level: 'info',
       message: 'ISO 14229-1 Virtual ECU online (STM32F407). Default Session (0x01), Security LOCKED.',
     },

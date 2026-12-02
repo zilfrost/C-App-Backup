@@ -1,0 +1,63 @@
+name: Automotive Embedded Learning CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-unit-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Validate curriculum content & quizzes
+        run: node scripts/validate-content.js
+      - name: Run core simulation engine unit tests
+        run: node tests/unit/run-all-tests.ts
+
+  e2e-playwright:
+    runs-on: ubuntu-latest
+    needs: validate-and-unit-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  package-windows-launcher:
+    runs-on: windows-latest
+    needs: validate-and-unit-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build automotive-learning-launcher.exe
+        shell: pwsh
+        run: .\tools\build-launcher.ps1 -Target go
+      - name: Smoke test launcher --version and --help
+        shell: pwsh
+        run: |
+          .\dist\automotive-learning-launcher.exe --version
+          .\dist\automotive-learning-launcher.exe --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: automotive-learning-launcher-win64
+          path: dist/automotive-learning-launcher.exe

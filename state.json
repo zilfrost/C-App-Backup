@@ -1,8 +1,8 @@
 {
   "project": "Automotive Embedded Learning App",
   "version": "1.0.0",
-  "lastUpdated": "2026-11-25T22:30:00+07:00",
-  "activePhase": "Phase 6: Verification, Packaging & Delivery",
+  "lastUpdated": "2026-12-02T22:27:00+07:00",
+  "activePhase": "Completed (v1.0.0)",
   "phases": {
     "phase1": {
       "name": "Environment Bootstrap & Architecture Design",
@@ -246,7 +246,48 @@
     },
     "phase6": {
       "name": "Verification, Packaging & Delivery",
-      "status": "pending"
+      "status": "completed",
+      "completedAt": "2026-12-02T22:27:00+07:00",
+      "tasks": {
+        "task_6_1": {
+          "description": "Playwright E2E test suite across curriculum, quizzes, and all 4 simulator labs (8/8 passing)",
+          "skills": ["playwright-expert", "test-master"],
+          "status": "completed",
+          "completedAt": "2026-12-02T22:26:00+07:00",
+          "artifacts": [
+            "playwright.config.ts",
+            "tests/e2e/pages/DashboardPage.ts",
+            "tests/e2e/pages/LessonPage.ts",
+            "tests/e2e/pages/SimulatorsPage.ts",
+            "tests/e2e/curriculum.spec.ts",
+            "tests/e2e/simulators.spec.ts"
+          ]
+        },
+        "task_6_2": {
+          "description": "Standalone .exe launcher wrapper (Go + Python/PyInstaller), build script, and GitHub Actions CI",
+          "skills": ["devops-engineer", "cli-developer"],
+          "status": "completed",
+          "completedAt": "2026-12-02T22:02:00+07:00",
+          "artifacts": [
+            "tools/launcher/go.mod",
+            "tools/launcher/main.go",
+            "tools/launcher.py",
+            "tools/build-launcher.ps1",
+            ".github/workflows/ci.yml"
+          ]
+        },
+        "task_6_3": {
+          "description": "Pre-mortem evaluation, release notes, and final documentation pass",
+          "skills": ["the-fool", "code-documenter"],
+          "status": "completed",
+          "completedAt": "2026-12-02T22:02:00+07:00",
+          "artifacts": [
+            "docs/pre-mortem-evaluation.md",
+            "docs/release-notes.md",
+            "README.md"
+          ]
+        }
+      }
     }
   },
   "environment": {

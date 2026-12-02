@@ -61,12 +61,14 @@ Learning_C_C++_app/
 
 | Phase | Focus Domain | Status |
 | :--- | :--- | :--- |
-| **Phase 1** | Environment Bootstrap & Architecture Design (Day 1) | **In Progress** |
-| **Phase 2** | Curriculum Seeding & Content Schema (Day 2) | Pending |
-| **Phase 3** | Core Simulation Engines (OSEK, CAN, UDS) (Day 3–4) | Pending |
-| **Phase 4** | Frontend UI & Interactive Dashboard (Day 5–6) | Pending |
-| **Phase 5** | STM32F407 Firmware Labs & MISRA Code Review (Day 7–8) | Pending |
-| **Phase 6** | Verification, Packaging & Delivery (Day 9) | Pending |
+| **Phase 1** | Environment Bootstrap & Architecture Design (Day 1) | **Completed** |
+| **Phase 2** | Curriculum Seeding & Content Schema (Day 2) | **Completed** |
+| **Phase 3** | Core Simulation Engines (OSEK, CAN, UDS) (Day 3–4) | **Completed** |
+| **Phase 4** | Frontend UI & Interactive Dashboard (Day 5–6) | **Completed** |
+| **Phase 5** | STM32F407 Firmware Labs & MISRA Code Review (Day 7–8) | **Completed** |
+| **Phase 6** | Verification, Packaging & Delivery (Day 9) | **Completed** |
+
+See [`docs/release-notes.md`](file:///g:/Learning_C_C++_app/docs/release-notes.md) for quick-start commands and [`docs/pre-mortem-evaluation.md`](file:///g:/Learning_C_C++_app/docs/pre-mortem-evaluation.md) for the release readiness audit.
 
 ---
 

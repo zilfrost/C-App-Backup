@@ -63,7 +63,7 @@ export default function IsoTpLabPage() {
   const [matchStatus, setMatchStatus] = useState<'idle' | 'match' | 'mismatch'>('idle');
   const [logs, setLogs] = useState<LogEntry[]>([
     {
-      timestamp: Date.now(),
+      timestamp: 0,
       level: 'info',
       message: 'ISO 15765-2 (ISO-TP) Transport Lab ready. Enter hex payload and click Segment & Reassemble.',
     },

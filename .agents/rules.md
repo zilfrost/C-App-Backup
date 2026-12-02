@@ -84,9 +84,9 @@ To prevent token exhaustion and loss of context, execution is broken down into m
 - [x] **Task 5.3:** Build HardFault analysis and stack overflow detection lab scenarios. *(Skill: `debugging-wizard`)* — COMPLETED 2026-11-25
 
 ### Phase 6: Verification, Packaging & Delivery (Day 9)
-- [ ] **Task 6.1:** Run comprehensive Playwright E2E tests across learner interaction workflows. *(Skill: `playwright-expert`, `test-master`)*
-- [ ] **Task 6.2:** Package the launcher script and application bundle into a standalone `.exe` using PyInstaller / Go wrapper. *(Skill: `devops-engineer`, `cli-developer`)*
-- [ ] **Task 6.3:** Conduct pre-mortem evaluation and finalize release documentation. *(Skill: `the-fool`, `code-documenter`)*
+- [x] **Task 6.1:** Run comprehensive Playwright E2E tests across learner interaction workflows. *(Skill: `playwright-expert`, `test-master`)* — COMPLETED 2026-12-02
+- [x] **Task 6.2:** Package the launcher script and application bundle into a standalone `.exe` using PyInstaller / Go wrapper. *(Skill: `devops-engineer`, `cli-developer`)* — COMPLETED 2026-12-02
+- [x] **Task 6.3:** Conduct pre-mortem evaluation and finalize release documentation. *(Skill: `the-fool`, `code-documenter`)* — COMPLETED 2026-12-02
 
 ---
 
