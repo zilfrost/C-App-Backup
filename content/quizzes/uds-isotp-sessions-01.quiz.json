@@ -1,0 +1,59 @@
+[
+  {
+    "id": "uds-isotp-sessions-01-q01",
+    "lesson_id": "uds-isotp-sessions-01",
+    "module": "diagnostics-uds",
+    "type": "decode-frame",
+    "question": "A tester receives the CAN payload `10 14 62 F1 90 31 48 47`. What is the total ISO-TP message length in bytes (decimal or `0xNN`), and what UDS service is responding?",
+    "options": [
+      { "key": "A", "text": "20 bytes (`0x14`), positive response to `ReadDataByIdentifier` (`0x22`) for DID `0xF190`." },
+      { "key": "B", "text": "16 bytes (`0x10`), negative response `0x62`." },
+      { "key": "C", "text": "20 bytes (`0x14`), Consecutive Frame sequence 0." },
+      { "key": "D", "text": "8 bytes (`0x08`), Flow Control Clear-To-Send." }
+    ],
+    "answer": "A",
+    "explanation": "High nibble 1 (0x10 0x14) identifies an ISO-TP First Frame (ISO 15765-2) with 12-bit length 0x014 = 20 bytes. The first data byte is 0x62 (0x22 + 0x40), which is the UDS positive response to ReadDataByIdentifier (0x22) for DID 0xF190 (VIN).",
+    "difficulty": "analyse",
+    "source": "ISO 15765-2:2016 Section 9.6 & ISO 14229-1:2020 Section 11.2",
+    "tags": ["isotp", "uds", "first-frame"],
+    "hex_context": {
+      "raw_bytes": "10 14 62 F1 90 31 48 47",
+      "frame_type": "isotp-ff",
+      "field_map": {
+        "PCI": "10 14 (FF, length = 20 bytes)",
+        "SID": "62 (ReadDataByIdentifier + 0x40)",
+        "DID": "F1 90 (VIN)"
+      }
+    }
+  },
+  {
+    "id": "uds-isotp-sessions-01-q02",
+    "lesson_id": "uds-isotp-sessions-01",
+    "module": "diagnostics-uds",
+    "type": "fill-hex",
+    "question": "A tester sends `WriteDataByIdentifier` (`0x2E 01 00 AA BB`) while the ECU is still locked. What 3-byte UDS Negative Response (space-separated hex, e.g. `7F 2E NN`) does the ECU return?",
+    "answer": "7F 2E 33",
+    "explanation": "ISO 14229-1 Negative Response format is [0x7F, Request_SID, NRC]. For WriteDataByIdentifier (0x2E) rejected due to locked security state, NRC 0x33 (securityAccessDenied) is returned: 7F 2E 33.",
+    "difficulty": "apply",
+    "source": "ISO 14229-1:2020 Table A.1 (NRC 0x33)",
+    "tags": ["uds", "nrc", "security-access"]
+  },
+  {
+    "id": "uds-isotp-sessions-01-q03",
+    "lesson_id": "uds-isotp-sessions-01",
+    "module": "diagnostics-uds",
+    "type": "single",
+    "question": "What is the effect of sending `3E 80` (`TesterPresent` with sub-function `0x80`) instead of `3E 00`?",
+    "options": [
+      { "key": "A", "text": "It resets the ECU immediately." },
+      { "key": "B", "text": "It resets the S3 server timer to keep the diagnostic session alive while suppressing the `7E 00` positive response." },
+      { "key": "C", "text": "It unlocks SecurityAccess level `0x80`." },
+      { "key": "D", "text": "It switches back to Default Session (`0x01`)." }
+    ],
+    "answer": "B",
+    "explanation": "Bit 7 (0x80) of any UDS sub-function byte is the suppressPosRspMsgIndicationBit (ISO 14229-1 Section 7.2). Sending 3E 80 refreshes the S3 timer without generating bus traffic for a 7E 00 response.",
+    "difficulty": "recall",
+    "source": "ISO 14229-1:2020 Section 9.6 (TesterPresent)",
+    "tags": ["uds", "tester-present", "s3-timer"]
+  }
+]

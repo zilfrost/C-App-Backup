@@ -1,0 +1,54 @@
+[
+  {
+    "id": "mcu-nvic-dma-01-q01",
+    "lesson_id": "mcu-nvic-dma-01",
+    "module": "mcu-fundamentals",
+    "type": "single",
+    "question": "On STM32F407 (4 implemented NVIC priority bits `[7:4]`), what happens if firmware writes `0x03` directly to `NVIC_IPR[20]` without shifting left by 4?",
+    "options": [
+      { "key": "A", "text": "IRQ 20 is assigned priority level 3 (medium-high)." },
+      { "key": "B", "text": "The lower 4 unimplemented bits `[3:0]` are ignored, so hardware reads priority `0x00` (highest)." },
+      { "key": "C", "text": "A UsageFault is raised on the register write." },
+      { "key": "D", "text": "IRQ 20 is disabled automatically." }
+    ],
+    "answer": "B",
+    "explanation": "STM32F407 implements only the upper 4 bits [7:4] of each 8-bit NVIC_IPR register (ARM DUI 0553B Section 4.2.7). Bits [3:0] are RAZ/WI (Read-As-Zero, Writes Ignored), so writing 0x03 results in 0x00 — unintentionally giving the peripheral the highest interrupt priority.",
+    "difficulty": "apply",
+    "source": "ARM Cortex-M4 Generic User Guide (ARM DUI 0553B) Section 4.2.7",
+    "tags": ["nvic", "stm32f407", "priority"]
+  },
+  {
+    "id": "mcu-nvic-dma-01-q02",
+    "lesson_id": "mcu-nvic-dma-01",
+    "module": "mcu-fundamentals",
+    "type": "true-false",
+    "question": "On the STM32F407, DMA2 can transfer ADC samples directly into Core Coupled Memory (CCM) at `0x10000000` for zero-wait-state ISR access.",
+    "options": [
+      { "key": "A", "text": "True — CCM is accessible by both CPU and DMA2." },
+      { "key": "B", "text": "False — CCM is connected only to the Cortex-M4 D-bus and cannot be accessed by DMA." }
+    ],
+    "answer": "B",
+    "explanation": "Per STM32F407 RM0090 Section 2.1 (System Architecture), the 64 KB CCM data RAM at 0x10000000 is coupled exclusively to the Cortex-M4 core and is absent from the AHB bus matrix. Any DMA transfer targeting 0x10000000 triggers a DMA Transfer Error (TEIF).",
+    "difficulty": "recall",
+    "source": "STM32F407 Reference Manual (RM0090) Section 2.1",
+    "tags": ["dma", "ccm", "stm32f407"]
+  },
+  {
+    "id": "mcu-nvic-dma-01-q03",
+    "lesson_id": "mcu-nvic-dma-01",
+    "module": "mcu-fundamentals",
+    "type": "single",
+    "question": "Which `NVIC_ISER` register and bit position enables `TIM2_IRQn` (IRQ `28`) on STM32F407?",
+    "options": [
+      { "key": "A", "text": "`NVIC_ISER0` bit `28` (`0x10000000`)" },
+      { "key": "B", "text": "`NVIC_ISER1` bit `28`" },
+      { "key": "C", "text": "`NVIC_ISER0` bit `4`" },
+      { "key": "D", "text": "`NVIC_ICER0` bit `28`" }
+    ],
+    "answer": "A",
+    "explanation": "Each NVIC_ISER[n] register controls 32 interrupts (ISER0 covers IRQ0..IRQ31, ISER1 covers IRQ32..IRQ63). IRQ 28 maps to NVIC_ISER0 (0xE000E100) bit 28 (mask 1UL << 28 = 0x10000000).",
+    "difficulty": "apply",
+    "source": "ARM Cortex-M4 Generic User Guide (ARM DUI 0553B) Section 4.2.2",
+    "tags": ["nvic", "iser", "cortex-m4"]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "can-j1939-arbitration-01-q01",
+    "lesson_id": "can-j1939-arbitration-01",
+    "module": "automotive-networks",
+    "type": "single",
+    "question": "Node A transmits Standard CAN ID `0x120` and Node B transmits Standard CAN ID `0x124` at the exact same bit time. Which node wins arbitration and at which bit does the loser back off?",
+    "options": [
+      { "key": "A", "text": "Node B wins because `0x124 > 0x120`." },
+      { "key": "B", "text": "Node A (`0x120`) wins; at ID bit 2 (value `4`), Node A sends dominant `0` while Node B sends recessive `1`." },
+      { "key": "C", "text": "Both frames collide and must wait a random backoff time." },
+      { "key": "D", "text": "Node A wins only after the ACK slot." }
+    ],
+    "answer": "B",
+    "explanation": "CAN uses non-destructive wired-AND arbitration (ISO 11898-1): dominant 0 overrides recessive 1. 0x120 (001_0010_0000) and 0x124 (001_0010_0100) match until bit 2 (weight 0x004), where Node A drives 0 and Node B drives 1, so Node B immediately loses arbitration.",
+    "difficulty": "apply",
+    "source": "ISO 11898-1:2015 Section 10.3 (Arbitration)",
+    "tags": ["can", "arbitration", "wired-and"]
+  },
+  {
+    "id": "can-j1939-arbitration-01-q02",
+    "lesson_id": "can-j1939-arbitration-01",
+    "module": "automotive-networks",
+    "type": "fill-hex",
+    "question": "Decode the 18-bit SAE J1939 PGN (formatted as `0xNNNN` or `0x00NNNN`) from 29-bit CAN ID `0x18EA00F9` (Request PGN).",
+    "answer": "0x00EA00",
+    "explanation": "In 0x18EA00F9, DP = 0, PF = 0xEA (234 < 240 -> PDU1 peer-to-peer), PS = 0x00 (Destination Address), SA = 0xF9. For PDU1, PS is masked to 0x00 in the PGN, giving PGN = 0x00EA00 (59904).",
+    "difficulty": "apply",
+    "source": "SAE J1939-21 Section 5.2 (Parameter Group Number)",
+    "tags": ["j1939", "pgn", "pdu1"]
+  },
+  {
+    "id": "can-j1939-arbitration-01-q03",
+    "lesson_id": "can-j1939-arbitration-01",
+    "module": "automotive-networks",
+    "type": "single",
+    "question": "Why does CAN 2.0B insert a stuff bit after 5 consecutive identical bits between `SOF` and `CRC`?",
+    "options": [
+      { "key": "A", "text": "To encrypt the CAN payload." },
+      { "key": "B", "text": "To provide regular signal edges for receiver clock resynchronization (NRZ)." },
+      { "key": "C", "text": "To pad frames shorter than 8 bytes." },
+      { "key": "D", "text": "To separate Standard and Extended IDs." }
+    ],
+    "answer": "B",
+    "explanation": "CAN uses NRZ (Non-Return-to-Zero) encoding without a separate clock wire. Bit stuffing guarantees at least one edge every 5 bit times so all nodes stay synchronized within oscillator tolerance (ISO 11898-1).",
+    "difficulty": "recall",
+    "source": "ISO 11898-1:2015 Section 10.5 (Bit Stuffing)",
+    "tags": ["can", "bit-stuffing", "nrz"]
+  }
+]

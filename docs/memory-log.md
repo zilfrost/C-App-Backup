@@ -287,3 +287,17 @@ Audit report saved to: [`docs/phase5-misra-audit.md`](file:///g:/Learning_C_C++_
 | **Task 6.1** | Playwright E2E tests across learner workflows | `playwright-expert`, `test-master` | **Completed** |
 | **Task 6.2** | Standalone `.exe` launcher wrapper & CI packaging | `devops-engineer`, `cli-developer` | **Completed** |
 | **Task 6.3** | Pre-mortem evaluation & release documentation | `the-fool`, `code-documenter` | **Completed** |
+
+
+---
+
+### [2026-12-02] Curriculum Expansion (Modules 02–07) — COMPLETED
+- Authored 6 new lessons + 18 quiz items across Modules 02–07:
+  - `content/modules/02-mcu-fundamentals/mcu-nvic-dma-01.md` + `mcu-nvic-dma-01.quiz.json`
+  - `content/modules/03-rtos-osek-trampoline/osek-tasks-pcp-01.md` + `osek-tasks-pcp-01.quiz.json`
+  - `content/modules/04-automotive-networks/can-j1939-arbitration-01.md` + `can-j1939-arbitration-01.quiz.json`
+  - `content/modules/05-diagnostics-uds/uds-isotp-sessions-01.md` + `uds-isotp-sessions-01.quiz.json`
+  - `content/modules/06-autosar-classic/autosar-bsw-rte-01.md` + `autosar-bsw-rte-01.quiz.json`
+  - `content/modules/07-safety-and-quality/iso26262-asil-misra-01.md` + `iso26262-asil-misra-01.quiz.json`
+- Updated `src/app/page.tsx` and `src/components/layout/Sidebar.tsx` so all 8 modules are active (`13 / 39 Q`).
+- Validated via `node scripts/validate-content.js`: **13 lessons, 39 quizzes, 0 errors (100% PASS)**.

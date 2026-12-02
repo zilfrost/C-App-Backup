@@ -1,0 +1,56 @@
+[
+  {
+    "id": "iso26262-asil-misra-01-q01",
+    "lesson_id": "iso26262-asil-misra-01",
+    "module": "safety-and-quality",
+    "type": "single",
+    "question": "Under ISO 26262-6:2018, which structural code coverage metric is strongly recommended for **ASIL D** software unit testing?",
+    "options": [
+      { "key": "A", "text": "Statement coverage only" },
+      { "key": "B", "text": "Function call coverage only" },
+      { "key": "C", "text": "MC/DC (Modified Condition/Decision Coverage)" },
+      { "key": "D", "text": "Random fuzzing without coverage measurement" }
+    ],
+    "answer": "C",
+    "explanation": "ISO 26262-6:2018 Table 9 highly recommends (++) MC/DC coverage for ASIL D, ensuring every individual boolean condition in a compound decision is shown to independently affect the decision outcome.",
+    "difficulty": "recall",
+    "source": "ISO 26262-6:2018 Section 9 / Table 9",
+    "tags": ["iso-26262", "asil-d", "mc-dc"]
+  },
+  {
+    "id": "iso26262-asil-misra-01-q02",
+    "lesson_id": "iso26262-asil-misra-01",
+    "module": "safety-and-quality",
+    "type": "single",
+    "question": "An ECU runs both QM diagnostic logging and ASIL-C torque control on the same STM32F407. Which hardware mechanism enforces **spatial Freedom From Interference (FFI)**?",
+    "options": [
+      { "key": "A", "text": "Declaring torque variables `static` inside a `.c` file." },
+      { "key": "B", "text": "Configuring the ARM Cortex-M4 MPU (Memory Protection Unit) so QM threads fault on writes to ASIL-C SRAM regions." },
+      { "key": "C", "text": "Enabling `-O2` compiler optimization." },
+      { "key": "D", "text": "Using `printf` only in debug builds." }
+    ],
+    "answer": "B",
+    "explanation": "Static scope is a compile-time C visibility rule, not memory isolation. On Cortex-M4, hardware spatial Freedom From Interference (ISO 26262-6 Annex D) requires configuring the MPU so unprivileged/QM tasks trigger a MemManage fault if they write to ASIL-C memory.",
+    "difficulty": "apply",
+    "source": "ISO 26262-6:2018 Annex D (Freedom from Interference)",
+    "tags": ["iso-26262", "ffi", "mpu"]
+  },
+  {
+    "id": "iso26262-asil-misra-01-q03",
+    "lesson_id": "iso26262-asil-misra-01",
+    "module": "safety-and-quality",
+    "type": "single",
+    "question": "Why does MISRA C:2012 Rule 17.2 forbid recursion in safety-critical automotive firmware?",
+    "options": [
+      { "key": "A", "text": "Cortex-M4 cannot push the Link Register (`LR`) more than once." },
+      { "key": "B", "text": "Recursion makes worst-case stack usage unbounded or undecidable at compile/link time, risking silent stack overflow." },
+      { "key": "C", "text": "Recursion disables the FPU automatically." },
+      { "key": "D", "text": "Recursion is invalid syntax in C99." }
+    ],
+    "answer": "B",
+    "explanation": "Bare-metal and OSEK/AUTOSAR ECUs have fixed, small SRAM stacks (e.g., 4 KB in stm32f407_flash.ld). MISRA C:2012 Rule 17.2 forbids recursion so static call-tree analysis can prove an exact worst-case stack bound.",
+    "difficulty": "recall",
+    "source": "MISRA C:2012 Rule 17.2",
+    "tags": ["misra", "recursion", "stack-safety"]
+  }
+]

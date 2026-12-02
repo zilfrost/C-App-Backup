@@ -1,0 +1,54 @@
+[
+  {
+    "id": "autosar-bsw-rte-01-q01",
+    "lesson_id": "autosar-bsw-rte-01",
+    "module": "autosar-classic",
+    "type": "order",
+    "question": "Order the AUTOSAR Classic R22-11 RX call chain for a multi-frame UDS diagnostic request arriving over CAN (from hardware driver up to the UDS handler):",
+    "options": [
+      { "key": "A", "text": "`Can` (MCAL) → `CanIf_RxIndication`" },
+      { "key": "B", "text": "`PduR_CanIfRxIndication` → `CanTp_RxIndication` (ISO-TP reassembly)" },
+      { "key": "C", "text": "`PduR_CanTpRxIndication` → `Dcm_TpRxIndication` (UDS dispatch)" },
+      { "key": "D", "text": "SW-C Runnable via `Rte_Read_*`" }
+    ],
+    "answer": ["A", "B", "C"],
+    "explanation": "In AUTOSAR Classic R22-11, a multi-frame UDS request flows from MCAL Can -> CanIf_RxIndication -> PduR -> CanTp (ISO 15765-2 reassembly) -> PduR -> Dcm (ISO 14229 UDS server). Com/Rte_Read is used for normal signal-based communication, not Dcm UDS frames.",
+    "difficulty": "analyse",
+    "source": "AUTOSAR Classic R22-11 Communication & Diagnostic Stack (SWS_CanIf / SWS_CanTp / SWS_Dcm)",
+    "tags": ["autosar", "canif", "cantp", "dcm"]
+  },
+  {
+    "id": "autosar-bsw-rte-01-q02",
+    "lesson_id": "autosar-bsw-rte-01",
+    "module": "autosar-classic",
+    "type": "single",
+    "question": "Which AUTOSAR BSW module owns Diagnostic Trouble Code (DTC) debouncing, status bits, and freeze-frame storage in NvM?",
+    "options": [
+      { "key": "A", "text": "`Dcm` (Diagnostic Communication Manager)" },
+      { "key": "B", "text": "`Dem` (Diagnostic Event Manager)" },
+      { "key": "C", "text": "`Com` (Communication)" },
+      { "key": "D", "text": "`BswM` (BSW Mode Manager)" }
+    ],
+    "answer": "B",
+    "explanation": "Dem (Diagnostic Event Manager) tracks diagnostic monitor results via Dem_SetEventStatus(), handles fault debouncing, maintains ISO 14229 DTC status bytes, and persists freeze frames via NvM. Dcm handles UDS protocol framing and dispatches DTC read requests (0x19) to Dem.",
+    "difficulty": "recall",
+    "source": "AUTOSAR Classic R22-11 SWS_Dem",
+    "tags": ["autosar", "dem", "dtc"]
+  },
+  {
+    "id": "autosar-bsw-rte-01-q03",
+    "lesson_id": "autosar-bsw-rte-01",
+    "module": "autosar-classic",
+    "type": "true-false",
+    "question": "In AUTOSAR Classic, an Application SW-C may include `stm32f4xx.h` and write directly to `GPIOA->BSRR` as long as it uses `volatile`.",
+    "options": [
+      { "key": "A", "text": "True — direct register access is allowed for performance." },
+      { "key": "B", "text": "False — SW-Cs must access hardware only through RTE ports mapped to `IoHwAb` and MCAL `Dio`/`Port`." }
+    ],
+    "answer": "B",
+    "explanation": "AUTOSAR Classic layered architecture strictly prohibits Application SW-Cs from bypassing the RTE and BSW layers. Hardware I/O must go through RTE Client-Server/Sender-Receiver ports -> IoHwAb -> MCAL Dio/Port to preserve ECU portability.",
+    "difficulty": "recall",
+    "source": "AUTOSAR Classic R22-11 Layered Software Architecture",
+    "tags": ["autosar", "rte", "mcal", "architecture"]
+  }
+]

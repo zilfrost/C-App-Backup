@@ -1,0 +1,56 @@
+[
+  {
+    "id": "osek-tasks-pcp-01-q01",
+    "lesson_id": "osek-tasks-pcp-01",
+    "module": "rtos-osek-trampoline",
+    "type": "single",
+    "question": "In OSEK OS 2.2.3, `Task_Low` (priority `2`), `Task_Med` (priority `4`), and `Task_High` (priority `6`) exist. `Task_Low` and `Task_High` both declare `RESOURCE = RES_SPI` in the `.oil` file. What is `Task_Low`'s effective priority immediately after calling `GetResource(RES_SPI)`?",
+    "options": [
+      { "key": "A", "text": "Priority `2` (unchanged until `Task_High` requests `RES_SPI`)." },
+      { "key": "B", "text": "Priority `6` (the ceiling priority of `RES_SPI`), preventing `Task_Med` from preempting." },
+      { "key": "C", "text": "Priority `4` (one above `Task_Low`)." },
+      { "key": "D", "text": "Interrupts are globally disabled until `ReleaseResource(RES_SPI)`." }
+    ],
+    "answer": "B",
+    "explanation": "OSEK OS 2.2.3 Section 8.4 specifies the Immediate Priority Ceiling Protocol: the ceiling of RES_SPI is max(2, 6) = 6. Calling GetResource(RES_SPI) immediately elevates Task_Low's priority to 6, preventing Task_Med (priority 4) from preempting and eliminating priority inversion.",
+    "difficulty": "apply",
+    "source": "OSEK OS Specification 2.2.3 Section 8.4",
+    "tags": ["osek", "pcp", "priority-inversion"]
+  },
+  {
+    "id": "osek-tasks-pcp-01-q02",
+    "lesson_id": "osek-tasks-pcp-01",
+    "module": "rtos-osek-trampoline",
+    "type": "single",
+    "question": "Which OSEK API call is legal ONLY inside an Extended Task and returns `E_OS_ACCESS` if called from a Basic Task?",
+    "options": [
+      { "key": "A", "text": "`ActivateTask(Task_B)`" },
+      { "key": "B", "text": "`GetResource(RES_A)`" },
+      { "key": "C", "text": "`WaitEvent(EVT_RX)`" },
+      { "key": "D", "text": "`TerminateTask()`" }
+    ],
+    "answer": "C",
+    "explanation": "Only Extended Tasks have the WAITING state in OSEK OS 2.2.3 Section 4.2. Basic Tasks cannot block on events and calling WaitEvent() from a Basic Task is forbidden (returns E_OS_ACCESS in Extended Status).",
+    "difficulty": "recall",
+    "source": "OSEK OS Specification 2.2.3 Section 4.2 & 13.5.3.4",
+    "tags": ["osek", "extended-task", "events"]
+  },
+  {
+    "id": "osek-tasks-pcp-01-q03",
+    "lesson_id": "osek-tasks-pcp-01",
+    "module": "rtos-osek-trampoline",
+    "type": "single",
+    "question": "A task acquires `RES_A` and then `RES_B` (`GetResource(RES_A); GetResource(RES_B);`). In what order must it release them?",
+    "options": [
+      { "key": "A", "text": "Either order is valid." },
+      { "key": "B", "text": "Strict LIFO: `ReleaseResource(RES_B)` then `ReleaseResource(RES_A)`." },
+      { "key": "C", "text": "Strict FIFO: `ReleaseResource(RES_A)` then `ReleaseResource(RES_B)`." },
+      { "key": "D", "text": "`TerminateTask()` releases both automatically." }
+    ],
+    "answer": "B",
+    "explanation": "OSEK Priority Ceiling Protocol requires strict LIFO (nested) resource acquisition and release so each ReleaseResource() can cleanly restore the previous saved priority. Releasing RES_A before RES_B violates LIFO and returns E_OS_NOFUNC in Extended Status.",
+    "difficulty": "recall",
+    "source": "OSEK OS Specification 2.2.3 Section 8.3",
+    "tags": ["osek", "lifo", "resources"]
+  }
+]

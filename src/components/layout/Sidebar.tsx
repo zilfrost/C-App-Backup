@@ -7,12 +7,12 @@ import { usePathname } from 'next/navigation';
 const MODULES = [
   { id: '00', slug: '00-program-lifecycle', title: 'Program Lifecycle', ready: true },
   { id: '01', slug: '01-firmware-c-cpp', title: 'Embedded C/C++ & MISRA', ready: true },
-  { id: '02', slug: '02-mcu-fundamentals', title: 'MCU Fundamentals', ready: false },
-  { id: '03', slug: '03-rtos-osek-trampoline', title: 'OSEK / Trampoline OS', ready: false },
-  { id: '04', slug: '04-automotive-networks', title: 'CAN / CAN FD & J1939', ready: false },
-  { id: '05', slug: '05-diagnostics-uds', title: 'ISO-TP & UDS', ready: false },
-  { id: '06', slug: '06-autosar-classic', title: 'AUTOSAR Classic', ready: false },
-  { id: '07', slug: '07-safety-and-quality', title: 'ISO 26262 & Quality', ready: false },
+  { id: '02', slug: '02-mcu-fundamentals', title: 'MCU Fundamentals', ready: true },
+  { id: '03', slug: '03-rtos-osek-trampoline', title: 'OSEK / Trampoline OS', ready: true },
+  { id: '04', slug: '04-automotive-networks', title: 'CAN / CAN FD & J1939', ready: true },
+  { id: '05', slug: '05-diagnostics-uds', title: 'ISO-TP & UDS', ready: true },
+  { id: '06', slug: '06-autosar-classic', title: 'AUTOSAR Classic', ready: true },
+  { id: '07', slug: '07-safety-and-quality', title: 'ISO 26262 & Quality', ready: true },
 ] as const;
 
 const SIMULATORS = [
